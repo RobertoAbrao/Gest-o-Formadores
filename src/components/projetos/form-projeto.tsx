@@ -58,6 +58,7 @@ import { ESTADOS_BR } from '@/lib/estados-br';
 import { enviarAnexo, mensagemDeFalhaNoAnexo } from '@/lib/anexos/enviar-anexo';
 import { prepararArquivoParaFirestore } from '@/lib/anexos/preparar-arquivo';
 import { lerArquivoComoDataUrl, reduzirImagemNoNavegador } from '@/lib/anexos/reduzir-imagem-navegador';
+import { anexosDaEtapaNoFormulario } from '@/lib/projetos/anexos-da-etapa';
 import {
   buildProjetoPayload,
   cleanObject,
@@ -977,8 +978,7 @@ export const FormProjeto = forwardRef<FormProjetoHandle, FormProjetoProps>(funct
     const anexoPath = etapa === 'implantacao' ? 'implantacaoAnexosIds' 
       : etapa.startsWith('implantacoes.') ? `${etapa}.anexosIds`
       : `${etapa}.anexosIds`;
-    const ids = form.getValues(anexoPath as any) || [];
-    return allAnexos.filter(anexo => ids.includes(anexo.id));
+    return anexosDaEtapaNoFormulario(allAnexos, etapa, form.getValues(anexoPath as any));
   };
   
   const handleClearImplantacao = (index: number) => {
