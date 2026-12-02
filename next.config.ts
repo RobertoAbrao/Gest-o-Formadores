@@ -1,4 +1,5 @@
 import type {NextConfig} from 'next';
+import {PHASE_DEVELOPMENT_SERVER} from 'next/constants';
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -26,4 +27,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Páginas `page.dev.tsx` só existem no servidor de desenvolvimento (`next dev`): o build de
+// produção nem as enxerga, então a rota não existe lá (404 de verdade). Usado por /dev/revista,
+// a revista com dados fictícios para conferir o visual. Antes era `notFound()` dentro da
+// página, e a produção respondia HTTP 200 com o texto "not found" (fumaça do CI, 02/12/2026).
+const EXTENSOES = ['tsx', 'ts', 'jsx', 'js'];
+
+export default function configuracao(fase: string): NextConfig {
+  return {
+    ...nextConfig,
+    pageExtensions: fase === PHASE_DEVELOPMENT_SERVER ? ['dev.tsx', ...EXTENSOES] : EXTENSOES,
+  };
+}
