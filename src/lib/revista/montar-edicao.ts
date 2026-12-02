@@ -69,6 +69,30 @@ export function anexoEhImagem(anexo: Anexo): boolean {
   return /^data:image\//i.test(anexo.url) || /\.(jpe?g|png|webp|gif)$/i.test(anexo.nome || '');
 }
 
+/**
+ * As formações ligadas ao projeto (implantações e devolutivas), sem repetir. É o que a
+ * tela busca no banco — participantes e avaliações saem delas. Mesma regra da montagem,
+ * para a tela nunca buscar uma coisa e a montagem usar outra.
+ */
+export function formacoesDoProjeto(projeto: ProjetoImplatancao): string[] {
+  const ids = [
+    ...implantacoesDoProjeto(projeto).map((i) => i.formacaoId),
+    ...(['d1', 'd2', 'd3', 'd4'] as const).map((k) => projeto.devolutivas?.[k]?.formacaoId),
+  ];
+  return [...new Set(ids.filter((id): id is string => !!id))];
+}
+
+/** Faltas agrupadas por página, na ordem da revista — para o aviso da prévia. */
+export function agruparFaltas(faltas: readonly Falta[]): { pagina: string; paginaTitulo: string; itens: Falta[] }[] {
+  const grupos: { pagina: string; paginaTitulo: string; itens: Falta[] }[] = [];
+  for (const f of faltas) {
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.pagina === f.pagina) ultimo.itens.push(f);
+    else grupos.push({ pagina: f.pagina, paginaTitulo: f.paginaTitulo, itens: [f] });
+  }
+  return grupos;
+}
+
 type Ref = { id: string; titulo: string };
 
 /** Lê o rascunho e anota cada lacuna como Falta, na ordem em que as páginas são montadas. */
@@ -171,10 +195,7 @@ export function montarEdicao(entrada: EntradaRevista): RevistaMontada {
   const formacaoDaDevolutiva = (chave: string) =>
     projeto.devolutivas?.[chave.split('.')[1] as 'd1' | 'd2' | 'd3' | 'd4']?.formacaoId ?? null;
   const idsImplantacao = implantacoesRealizadas.map((i) => i.formacaoId).filter((id): id is string => !!id);
-  const idsDoProjeto = new Set([
-    ...implantacoes.map((i) => i.formacaoId),
-    ...Object.values(projeto.devolutivas ?? {}).map((d) => d?.formacaoId),
-  ].filter((id): id is string => !!id));
+  const idsDoProjeto = formacoesDoProjeto(projeto);
 
   const avaliacoesDe = (ids: readonly string[]) => entrada.avaliacoes.filter((a) => ids.includes(a.formacaoId));
   const participantesDe = (ids: readonly string[]): number | null => {
@@ -227,7 +248,7 @@ export function montarEdicao(entrada: EntradaRevista): RevistaMontada {
       ...r,
       alunos,
       marcos: realizados.length,
-      aprovacaoPratica: calcularIndicadores(avaliacoesDe([...idsDoProjeto])).relevanciaOtimaBoa,
+      aprovacaoPratica: calcularIndicadores(avaliacoesDe(idsDoProjeto)).relevanciaOtimaBoa,
       periodo: primeiro && ultimoDia ? { inicio: diaCivil(primeiro.ordem), fim: diaCivil(ultimoDia) } : null,
       composicao: {
         implantacoes: implantacoesRealizadas.length,

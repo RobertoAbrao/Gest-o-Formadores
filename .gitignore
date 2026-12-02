@@ -43,3 +43,6 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# Regras do Firestore como estão no ar (coladas no console à mão) — nunca versionar.
+.rules.firestone

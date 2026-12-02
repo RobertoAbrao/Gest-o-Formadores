@@ -21,7 +21,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { buttonVariants } from '@/components/ui/button';
-import { PlusCircle, Search, MoreHorizontal, Pencil, Trash2, Loader2, ClipboardList, CheckCircle2, XCircle, Eye, BookOpen, Link as LinkIcon, GanttChartSquare, FolderOpen } from 'lucide-react';
+import { PlusCircle, Search, MoreHorizontal, Pencil, Trash2, Loader2, ClipboardList, CheckCircle2, XCircle, Eye, BookOpen, Link as LinkIcon, GanttChartSquare, FolderOpen, Newspaper } from 'lucide-react';
 import type { ProjetoImplatancao, Material } from '@/lib/types';
 import { implantacoesDoProjeto } from '@/lib/projetos/implantacoes';
 import { useAuth } from '@/hooks/use-auth';
@@ -304,6 +304,12 @@ export default function ProjetosPage() {
                                                 <Link href={`/projeto-relatorio/${projeto.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center w-full">
                                                   <GanttChartSquare className="mr-2 h-4 w-4" />
                                                   Ver Linha do Tempo
+                                                </Link>
+                                              </DropdownMenuItem>
+                                            <DropdownMenuItem asChild>
+                                                <Link href={`/projeto-revista/${projeto.id}`} onClick={(e) => e.stopPropagation()} className="flex items-center w-full">
+                                                  <Newspaper className="mr-2 h-4 w-4" />
+                                                  Revista
                                                 </Link>
                                               </DropdownMenuItem>
                                             <DropdownMenuItem onClick={(e) => {e.stopPropagation(); openEditDialog(projeto)}}>

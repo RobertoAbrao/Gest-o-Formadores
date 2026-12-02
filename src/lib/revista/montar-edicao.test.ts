@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { Timestamp } from 'firebase/firestore';
 import type { Anexo, Avaliacao, Formacao, ProjetoImplatancao } from '@/lib/types';
 import { ESPELHO, type TipoPagina } from './espelho';
-import { montarEdicao, type EntradaRevista } from './montar-edicao';
+import { agruparFaltas, formacoesDoProjeto, montarEdicao, type EntradaRevista } from './montar-edicao';
 import type { PaginaEdicao, RevistaRascunho } from './tipos';
 
 const dia = (iso: string) => Timestamp.fromDate(new Date(`${iso}T12:00:00Z`));
@@ -375,4 +375,27 @@ test('rascunho que ainda não existe: a prévia sai mesmo assim, com tudo marcad
   assert.equal(faltas[0].pagina, 'capa');
   assert.ok(faltas.length > 30, `esperava a revista inteira por preencher, vieram ${faltas.length} faltas`);
   assert.deepEqual(pagina(edicao.paginas, 'recomendacoes').recomendacoes, [null, null, null, null]);
+});
+
+test('formações que a tela busca: as das implantações (inclusive pelo campo antigo) e as das devolutivas, sem repetir', () => {
+  const p = projeto({ implantacaoFormacaoId: 'form-impl' });
+  p.devolutivas.d2 = { formacaoId: 'form-dev2' };
+  p.devolutivas.d3 = { formacaoId: 'form-dev1' }; // repetida de propósito
+  assert.deepEqual(formacoesDoProjeto(p), ['form-impl', 'form-dev1', 'form-dev2']);
+  assert.deepEqual(formacoesDoProjeto(projeto({ implantacoes: [], devolutivas: undefined } as Partial<ProjetoImplatancao>)), []);
+});
+
+test('o aviso agrupa as faltas por página, na ordem da revista', () => {
+  const r = rascunhoCompleto();
+  delete r.fotos!.capa;
+  r.textos!.capa!.manchete = '';
+  delete r.resultados!.s4;
+  const { faltas } = montarEdicao(entrada({ rascunho: r }));
+  assert.deepEqual(
+    agruparFaltas(faltas).map((g) => [g.paginaTitulo, g.itens.map((f) => f.rotulo)]),
+    [
+      ['Capa', ['Foto da capa', 'Manchete']],
+      ['Resultados', ['Resultado do Simulado 4 (Redação e Simulados, de 0 a 100)']],
+    ],
+  );
 });

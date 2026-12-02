@@ -62,11 +62,15 @@ jobs:
             sleep 1
           done
           falhou=0
-          for rota in / /dashboard /projetos /quadro; do
+          for rota in / /dashboard /projetos /quadro /projeto-revista/fumaca; do
             codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$rota")
             echo "$rota -> $codigo"
             [ "$codigo" = "200" ] || falhou=1
           done
+          # A revista de exemplo (dados fictícios, sem login) só existe fora da produção.
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/dev/revista)
+          echo "/dev/revista -> $codigo (esperado 404)"
+          [ "$codigo" = "404" ] || { echo '/dev/revista não pode existir em produção'; falhou=1; }
           curl -s http://localhost:3000/ | grep -q '<title>Gestão Pedagógica</title>' \
             || { echo 'a página inicial não trouxe o título esperado'; falhou=1; }
           if [ "$falhou" = 1 ]; then cat next-start.log; exit 1; fi
