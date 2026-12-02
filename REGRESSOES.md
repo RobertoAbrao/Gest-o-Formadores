@@ -161,3 +161,31 @@ Passo a passo:
    **Revista**): a tela abre com "Rascunho", a lista do que falta e o botão Compartilhar
    **desligado**; cada item da lista leva à página dele; "Folha A4" e "Celular" alternam.
    "Ver Linha do Tempo" continua no menu, funcionando como antes.
+
+## Revista digital — preenchimento (entrega 3, 02/12/2026)
+
+**Área:** `src/components/revista/formulario-revista.tsx`, `src/hooks/use-rascunho-da-revista.ts`
+e a regra `revistaRascunhos` no Firestore.
+
+**Por que é manual:** gravar e reler depende do Firestore de verdade e do login. O que se
+grava (só o que mudou) é testado em `src/lib/revista/rascunho.test.ts`; a ligação
+formulário → revista foi conferida com o Chrome na rota `/dev/revista?editar=1`.
+
+Passo a passo (logado como administrador, num projeto de teste → menu ⋯ → **Revista**):
+
+1. **Sem a regra colada** no Firestore: a prévia abre normalmente e aparece o aviso
+   "falta colar no Firestore a regra de revistaRascunhos"; o Salvar fica desligado.
+2. **Com a regra:** "Preencher dados" abre o painel. Digite a manchete da capa: a revista
+   muda na hora e aparece "Alterações não salvas". **Salvar** → "Salvo · data/hora por
+   (seu nome)". Recarregue a página: o texto continua lá.
+3. **Clique num item da lista do que falta:** o painel abre naquela página e o cursor vai
+   para o campo certo (teste um texto, uma foto e o resultado de um simulado).
+4. **Foto:** escolha uma imagem — ela só aparece na revista depois de marcar a
+   **autorização de uso**. O **brasão não aparece** entre as fotos para escolher.
+5. **Duas pessoas ao mesmo tempo** (duas abas): na aba A mude a manchete da capa; na aba B
+   mude a conclusão; salve A e depois B. Recarregue: **as duas mudanças estão lá** (uma não
+   apagou a outra).
+6. **Percentual:** "66,29" aceita; "120" mostra "O percentual vai de 0 a 100." e o item
+   continua faltando.
+7. **Sair sem salvar:** com "Alterações não salvas", feche a aba ou recarregue: o navegador
+   pergunta antes. **Descartar** volta ao que estava salvo.
