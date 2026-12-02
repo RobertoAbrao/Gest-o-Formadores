@@ -1,0 +1,243 @@
+/*
+ * Visual da revista — o do protótipo aprovado em 02/12/2026 (prototipos/revista-digital,
+ * fora do repositório). CSS Module: tudo fica preso à revista e não vaza para o app.
+ *
+ * Uma marcação só, dois jeitos de ler: a largura da página decide (container query).
+ *  - estreita (celular): uma coluna;
+ *  - larga (A4, 794px): colunas, letra e fotos em escala de página impressa.
+ * Fontes: --fonte-titulo, --fonte-rotulo e --fonte-texto vêm de next/font (revista-edicao.tsx).
+ */
+
+.revista {
+  --navy: #13234e;
+  --red: #e41b2e;
+  --blue: #08a3db;
+  --sky: #d5f0fa;
+  --cream: #fffdf7;
+  --ink: #1d2433;
+  --muted: #5b6475;
+  --line: #dfe2e8;
+  --grid: #eceef2;
+  --amber-ink: #6b4a00;
+  --amber-line: #c98a00;
+  container-type: inline-size;
+  color: var(--ink);
+}
+
+/* ---------- Molduras: A4 (padrão) e celular ---------- */
+.molduraA4 { width: 794px; max-width: 100%; margin: 0 auto; }
+.molduraA4 .pagina { min-height: 1123px; margin-bottom: 28px; box-shadow: 0 6px 24px rgba(17, 24, 39, 0.12); }
+.molduraCelular {
+  width: 390px; max-width: 100%; height: 780px; margin: 0 auto; overflow-y: auto;
+  border: 12px solid #1f2937; border-radius: 40px; background: var(--cream);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+}
+.molduraCelular .pagina { border-bottom: 10px solid #e9ebef; }
+
+/* ---------- Página ---------- */
+.pagina { background: var(--cream); position: relative; display: flex; flex-direction: column; scroll-margin-top: 12px; }
+.corrida {
+  display: flex; justify-content: space-between; padding: 10px 28px;
+  font: 600 10px/1.2 var(--fonte-rotulo), sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.rodape {
+  margin-top: auto; padding: 12px 28px 16px; border-top: 3px solid var(--blue);
+  font: 500 10.5px/1.4 var(--fonte-rotulo), sans-serif; color: var(--muted);
+  display: flex; justify-content: space-between; gap: 12px;
+}
+.banda { color: #fff; padding: 34px 40px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.navy { background: var(--navy); }
+.red { background: var(--red); }
+.blue { background: var(--blue); }
+.banda h1 { margin: 0; font: 700 64px/0.95 var(--fonte-titulo), sans-serif; letter-spacing: 0.01em; text-transform: uppercase; }
+.blue h1, .blue .rotuloBanda { color: var(--navy); }
+/* Os logos nunca encolhem: quem quebra linha é o título (senão o logo sai cortado no celular). */
+.lado { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.banda > :first-child { min-width: 0; }
+.rotuloBanda {
+  font: 700 11px/1.3 var(--fonte-rotulo), sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  text-align: right; max-width: 170px;
+}
+.sobretitulo { font: 700 12px/1.3 var(--fonte-rotulo), sans-serif; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+.edicaoCapa { font: 700 12px/1.3 var(--fonte-rotulo), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 12px; }
+.logo { width: 74px; height: 74px; border-radius: 14px; background: #fff; display: block; }
+.brasao { height: 74px; width: auto; max-width: 90px; object-fit: contain; background: #fff; border-radius: 10px; padding: 4px; }
+
+.miolo { padding: 22px 40px 30px; display: flex; flex-direction: column; gap: 18px; }
+.chip {
+  display: inline-block; align-self: flex-start; font: 700 10.5px/1 var(--fonte-rotulo), sans-serif;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; background: var(--navy); color: #fff;
+}
+.claro { background: var(--sky); color: var(--navy); }
+.borda { background: transparent; color: var(--navy); border: 1.5px solid var(--navy); }
+.manchete { margin: 0; font: 700 40px/1.04 var(--fonte-titulo), sans-serif; color: var(--ink); }
+.linhaFina { margin: 0; font: 600 19px/1.35 var(--fonte-texto), Georgia, serif; }
+.assina { margin: 0; font: 700 11px/1.3 var(--fonte-rotulo), sans-serif; color: var(--ink); }
+.revista p { margin: 0; font: 400 15px/1.58 var(--fonte-texto), Georgia, serif; white-space: pre-line; }
+.revista p + p { margin-top: 10px; }
+.revista h4 { margin: 0 0 8px; font: 600 17px/1.25 var(--fonte-texto), Georgia, serif; color: var(--navy); }
+.capitular::first-letter { float: left; font: 700 54px/0.85 var(--fonte-titulo), sans-serif; color: var(--red); padding: 4px 8px 0 0; }
+.revista figure { margin: 0; }
+.revista figure img { width: 100%; display: block; object-fit: cover; }
+.revista figcaption { font: 500 11.5px/1.4 var(--fonte-rotulo), sans-serif; color: var(--muted); margin-top: 6px; }
+.fotoCapa img { height: 210px; border: 5px solid var(--red); }
+.fotoP img, .fotoM img, .fotoG img { height: 230px; }
+
+.grade2 { display: grid; grid-template-columns: 1fr; gap: 24px; }
+.gradeCapa { display: grid; grid-template-columns: 1fr; gap: 22px; }
+.coluna { display: flex; flex-direction: column; gap: 14px; }
+.lateral { background: var(--sky); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.revista .lateral h4 { color: var(--ink); }
+.eixo { border-bottom: 1.5px solid #9cc7d8; padding-bottom: 12px; }
+.eixo:last-child { border: 0; padding: 0; }
+.eixoTitulo { font: 600 16px/1.3 var(--fonte-texto), serif; margin: 6px 0 2px; }
+.eixoSub { font: 700 11px/1.3 var(--fonte-rotulo), sans-serif; }
+.indice { list-style: none; margin: 0; padding: 0; font: 500 12.5px/1.9 var(--fonte-rotulo), sans-serif; }
+.indice b { color: var(--red); display: inline-block; width: 22px; }
+
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.kpis3 { grid-template-columns: repeat(3, 1fr); }
+.kpis2 { grid-template-columns: repeat(2, 1fr) !important; }
+.kpi { border-top: 4px solid var(--navy); padding-top: 8px; }
+.kpiNum { font: 700 44px/1 var(--fonte-titulo), sans-serif; color: var(--navy); }
+.kpiNum small { font-size: 22px; }
+.kpiRot { font: 700 10.5px/1.25 var(--fonte-rotulo), sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.citacao { border-left: 4px solid var(--red); padding: 4px 0 4px 14px; margin-top: 14px; }
+.revista .citacao p { font-style: italic; font-weight: 600; }
+.citacao .assina { margin-top: 6px; }
+.destaque { border-top: 3px solid var(--blue); border-bottom: 3px solid var(--blue); padding: 10px 0; font: 700 15px/1.35 var(--fonte-rotulo), sans-serif; color: var(--navy); }
+.cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.card { background: #fff; border: 1px solid var(--line); padding: 14px; }
+.cardRotulo { font: 700 10.5px/1 var(--fonte-rotulo), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--navy); display: inline-block; padding: 5px 8px; }
+.cardTitulo { font: 600 16px/1.3 var(--fonte-texto), serif; margin: 8px 0 4px; }
+.revista .card p, .revista .rec p { font-size: 13.5px; line-height: 1.5; }
+.mensagem { background: var(--sky); padding: 18px; margin-top: 16px; }
+.revista .mensagem p { font-weight: 600; }
+
+/* Linha do tempo: vertical no celular, horizontal no A4 */
+.tempo { list-style: none; margin: 0; padding: 0; position: relative; }
+.tempo li { position: relative; padding: 0 0 18px 30px; }
+.tempo li::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: -6px; width: 2px; background: var(--navy); }
+.tempo li:last-child::before { display: none; }
+.ponto { position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--cream); border: 3px solid var(--navy); }
+.simulado .ponto { border-color: var(--blue); }
+.devolutiva .ponto { border-color: var(--red); }
+.fim .ponto { background: var(--navy); }
+.quando { font: 700 15px/1.2 var(--fonte-titulo), sans-serif; color: var(--navy); }
+.oque { font: 700 13px/1.3 var(--fonte-rotulo), sans-serif; margin: 2px 0; }
+.det { font: 400 13px/1.45 var(--fonte-texto), serif; }
+
+.tabelaHab { width: 100%; border-collapse: collapse; font: 500 13px/1.3 var(--fonte-rotulo), sans-serif; }
+.tabelaHab th { text-align: left; font: 700 10.5px/1 var(--fonte-rotulo), sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); border-bottom: 2px solid var(--navy); padding: 8px 6px; }
+.tabelaHab td { padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pct { font-weight: 700; text-align: right !important; white-space: nowrap; }
+.barrinha { height: 8px; background: var(--grid); border-radius: 0 4px 4px 0; min-width: 60px; }
+.barrinha span { display: block; height: 100%; background: var(--navy); border-radius: 0 4px 4px 0; }
+.colBarra { width: 30%; }
+
+.recs { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.rec { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; }
+.recNum { width: 38px; height: 38px; background: var(--red); color: #fff; display: grid; place-items: center; font: 700 22px/1 var(--fonte-titulo), sans-serif; }
+.recTitulo { font: 600 16px/1.3 var(--fonte-texto), serif; margin-bottom: 3px; }
+
+/* Gráfico: duas larguras desenhadas; mostra a que cabe (vale também na impressão) */
+.legenda { display: flex; gap: 16px; font: 600 13px/1 var(--fonte-rotulo), sans-serif; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.cabecalhoGrafico { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.grafico svg { width: 100%; height: auto; display: block; overflow: visible; }
+.gLargo { display: none !important; }
+.tabelaGraf { width: 100%; border-collapse: collapse; font: 500 12.5px/1.2 var(--fonte-rotulo), sans-serif; margin-top: 8px; }
+.tabelaGraf th, .tabelaGraf td { padding: 6px; text-align: center; border-bottom: 1px solid var(--line); }
+.tabelaGraf th:first-child, .tabelaGraf td:first-child { text-align: left; }
+.tabelaGraf thead th { color: var(--muted); font-weight: 700; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+.vazio { color: var(--amber-ink); font-weight: 700; }
+
+/* O que falta (só na prévia; a edição publicada nunca tem) */
+.falta {
+  border: 2px dashed var(--amber-line);
+  background: repeating-linear-gradient(-45deg, #fff8e1 0 10px, #fff2c9 10px 20px);
+  color: var(--amber-ink); padding: 12px 14px; font: 500 13.5px/1.4 'PT Sans', sans-serif;
+}
+.falta strong { font-weight: 700; }
+.faltaInline {
+  display: inline-block; border: 1.5px dashed var(--amber-line); background: #fff8e1; color: var(--amber-ink);
+  padding: 2px 8px; font: 600 13px/1.4 'PT Sans', sans-serif; letter-spacing: 0; text-transform: none;
+}
+.fotoCapa .falta { height: 210px; display: flex; align-items: center; }
+
+/* ---------- Celular ---------- */
+@container (max-width: 520px) {
+  .corrida { padding: 10px 18px; }
+  .banda { padding: 24px 18px; }
+  .banda h1 { font-size: 40px; }
+  .rotuloBanda { display: none; }
+  .lado { gap: 10px; }
+  .logo { width: 52px; height: 52px; border-radius: 10px; }
+  .brasao { height: 52px; }
+  .miolo { padding: 18px 18px 24px; }
+  .manchete { font-size: 29px; }
+  .linhaFina { font-size: 17px; }
+  .kpiNum { font-size: 34px; }
+  .rodape { padding: 12px 18px 16px; flex-direction: column; gap: 2px; }
+  .colBarra { display: none; }
+}
+
+/* ---------- A4 ---------- */
+@container (min-width: 700px) {
+  .miolo { padding: 30px 48px 34px; gap: 22px; }
+  .manchete { font-size: 48px; }
+  .linhaFina { font-size: 21px; }
+  .revista p { font-size: 16.5px; line-height: 1.65; }
+  .revista h4 { font-size: 19px; }
+  .kpiNum { font-size: 60px; }
+  .kpiNum small { font-size: 28px; }
+  .kpiRot { font-size: 11.5px; }
+  .revista .citacao p { font-size: 20px; line-height: 1.45; }
+  .revista .card p, .revista .rec p { font-size: 15px; }
+  .cardTitulo, .recTitulo { font-size: 18px; }
+  .fotoP img { height: 340px; }
+  .fotoM img { height: 430px; }
+  .fotoG img { height: 540px; }
+  .fotoCapa img, .fotoCapa .falta { height: 260px; }
+  .capa .banda { padding-top: 26px; padding-bottom: 26px; }
+  .capa .manchete { font-size: 42px; }
+  .quando { font-size: 18px; }
+  .oque { font-size: 14px; }
+  .grade2 { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .gLargo { display: block !important; }
+  .gEstreito { display: none !important; }
+  .gradeCapa { grid-template-columns: 1.65fr 1fr; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  .kpis3 { grid-template-columns: repeat(3, 1fr); }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .tempo { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .tempo li { padding: 34px 8px 0 0; }
+  .tempo li::before { left: 0; right: 0; top: 13px; bottom: auto; width: auto; height: 2px; }
+  .tempo li:last-child::before { display: none; }
+  .ponto { top: 5px; left: 0; }
+  .det { font-size: 12.5px; }
+}
+
+/* Mais de 7 etapas não cabem lado a lado numa folha A4: voltam a ser verticais, em 2 colunas. */
+@container (min-width: 700px) {
+  .tempoLongo { display: block; columns: 2; column-gap: 32px; }
+  .tempoLongo li { padding: 0 0 16px 30px; break-inside: avoid; }
+  .tempoLongo li::before { left: 7px; right: auto; top: 6px; bottom: -6px; width: 2px; height: auto; }
+  .tempoLongo .ponto { top: 2px; }
+}
+
+/* ---------- Impressão (PDF pelo navegador): uma página da revista por folha A4 ---------- */
+@media print {
+  .molduraA4, .molduraCelular {
+    width: 794px; height: auto; overflow: visible; border: 0; border-radius: 0; box-shadow: none; margin: 0;
+  }
+  /* !important: `.molduraA4 .pagina` é mais específica e deixaria a página com 1123px,
+     que não cabe na folha e cria uma folha em branco a cada página (visto no protótipo). */
+  .pagina { box-shadow: none !important; margin: 0 !important; border: 0 !important; min-height: 296mm !important; break-after: page; }
+  .pagina:last-child { break-after: auto; }
+  /* O globals.css esconde TUDO na impressão (body * { visibility: hidden }) menos a
+     .printable-area da Linha do Tempo. A revista se declara visível aqui, sem mexer na regra global. */
+  .revista, .revista * { visibility: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

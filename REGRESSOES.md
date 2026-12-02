@@ -133,3 +133,59 @@ Passo a passo — em cada item, abra a lista e role **com a roda do mouse**:
 5. Com qualquer lista aberta, **clique fora**: a lista fecha (o primeiro clique só fecha —
    é esperado). A página atrás **não** rola enquanto a lista está aberta.
 6. Um **calendário** (data de qualquer etapa do projeto): abre, escolhe a data, fecha.
+
+## Revista digital — prévia (entrega 2, 02/12/2026)
+
+**Área:** `src/components/revista/`, `src/app/(app)/projeto-revista/[id]/page.tsx`,
+`src/hooks/use-dados-da-revista.ts` e a rota de exemplo `src/app/dev/revista/`.
+
+**Por que é manual:** o desenho das páginas e a impressão só existem no navegador. As regras
+de montagem são testadas (`src/lib/revista/*.test.ts`), e a parte de CSS que já causou folha
+em branco também (`src/components/revista/impressao.test.ts`); o resultado visual, não.
+
+**História:** na primeira impressão, as 10 folhas saíram **em branco**: a regra de impressão
+global da Linha do Tempo esconde tudo que não é `.printable-area`. No celular, o logo da
+editora saía **cortado** na capa.
+
+Passo a passo:
+
+1. **Exemplo, sem login** (`npm run dev` → `/dev/revista`): 10 páginas, na ordem Capa,
+   Panorama, Cronograma, Implantação, Avaliação docente, Resultados, Devolutiva 1,
+   Diagnóstico, Recomendações e Conclusão.
+2. **Impressão:** `Ctrl+P` nessa página → **exatamente 10 folhas A4**, nenhuma em branco,
+   com cores e fotos.
+3. **Celular** (`/dev/revista?vista=celular&estado=falta`): o logo da editora aparece
+   **inteiro** na capa; as faltas aparecem em amarelo (foto da capa, Simulado 4 no gráfico
+   e as 4 recomendações).
+4. **Prévia real** (logado como administrador, `/projetos` → menu ⋯ de um projeto →
+   **Revista**): a tela abre com "Rascunho", a lista do que falta e o botão Compartilhar
+   **desligado**; cada item da lista leva à página dele; "Folha A4" e "Celular" alternam.
+   "Ver Linha do Tempo" continua no menu, funcionando como antes.
+
+## Revista digital — preenchimento (entrega 3, 02/12/2026)
+
+**Área:** `src/components/revista/formulario-revista.tsx`, `src/hooks/use-rascunho-da-revista.ts`
+e a regra `revistaRascunhos` no Firestore.
+
+**Por que é manual:** gravar e reler depende do Firestore de verdade e do login. O que se
+grava (só o que mudou) é testado em `src/lib/revista/rascunho.test.ts`; a ligação
+formulário → revista foi conferida com o Chrome na rota `/dev/revista?editar=1`.
+
+Passo a passo (logado como administrador, num projeto de teste → menu ⋯ → **Revista**):
+
+1. **Sem a regra colada** no Firestore: a prévia abre normalmente e aparece o aviso
+   "falta colar no Firestore a regra de revistaRascunhos"; o Salvar fica desligado.
+2. **Com a regra:** "Preencher dados" abre o painel. Digite a manchete da capa: a revista
+   muda na hora e aparece "Alterações não salvas". **Salvar** → "Salvo · data/hora por
+   (seu nome)". Recarregue a página: o texto continua lá.
+3. **Clique num item da lista do que falta:** o painel abre naquela página e o cursor vai
+   para o campo certo (teste um texto, uma foto e o resultado de um simulado).
+4. **Foto:** escolha uma imagem — ela só aparece na revista depois de marcar a
+   **autorização de uso**. O **brasão não aparece** entre as fotos para escolher.
+5. **Duas pessoas ao mesmo tempo** (duas abas): na aba A mude a manchete da capa; na aba B
+   mude a conclusão; salve A e depois B. Recarregue: **as duas mudanças estão lá** (uma não
+   apagou a outra).
+6. **Percentual:** "66,29" aceita; "120" mostra "O percentual vai de 0 a 100." e o item
+   continua faltando.
+7. **Sair sem salvar:** com "Alterações não salvas", feche a aba ou recarregue: o navegador
+   pergunta antes. **Descartar** volta ao que estava salvo.

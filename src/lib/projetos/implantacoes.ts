@@ -24,6 +24,12 @@ export interface Implantacao {
   dataFim: Timestamp | null;
   detalhes: string;
   anexosIds: string[];
+  /**
+   * A formação desta implantação (é nela que ficam participantes e avaliações).
+   * O formulário grava em `implantacoes[N].formacaoId`; o Calendário grava a da 1ª em
+   * `implantacaoFormacaoId` — por isso a 1ª cai para esse campo quando falta o próprio.
+   */
+  formacaoId: string | null;
 }
 
 export function implantacoesDoProjeto(projeto: ProjetoImplatancao): Implantacao[] {
@@ -35,6 +41,7 @@ export function implantacoesDoProjeto(projeto: ProjetoImplatancao): Implantacao[
       dataFim: imp.dataFim ?? null,
       detalhes: imp.detalhes || '',
       anexosIds: imp.anexosIds || [],
+      formacaoId: imp.formacaoId || (indice === 0 ? projeto.implantacaoFormacaoId : null) || null,
     }));
   }
 
@@ -50,6 +57,7 @@ export function implantacoesDoProjeto(projeto: ProjetoImplatancao): Implantacao[
       dataFim: projeto.dataFimImplantacao ?? null,
       detalhes: projeto.implantacaoDetalhes || '',
       anexosIds: projeto.implantacaoAnexosIds || [],
+      formacaoId: projeto.implantacaoFormacaoId || null,
     },
   ];
 }
