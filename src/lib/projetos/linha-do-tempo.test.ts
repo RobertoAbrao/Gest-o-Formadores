@@ -102,6 +102,24 @@ test('implantação sem data não entra (vale para toda etapa); projeto sem nenh
   assert.deepEqual(montarLinhaDoTempo(p, [anexo('x', 'implantacoes.0')]), []);
 });
 
+test('cada marco diz qual etapa é (chave) e até quando vai (fim) — a revista usa isso para saber o que já aconteceu', () => {
+  const p = projeto({
+    implantacoes: [{ dataInicio: dia('2026-03-07'), dataFim: dia('2026-03-10') }],
+    simulados: { s2: { dataInicio: dia('2026-06-08'), dataFim: dia('2026-06-12') } },
+    devolutivas: { d1: { dataInicio: dia('2026-09-03') } },
+  } as unknown as Partial<ProjetoImplatancao>);
+  const marcos = montarLinhaDoTempo(p, []);
+  assert.deepEqual(
+    marcos.map((m) => [m.chave, m.fim?.toISOString() ?? null]),
+    [
+      ['implantacoes.0', '2026-03-10T12:00:00.000Z'],
+      ['simulados.s2', '2026-06-12T12:00:00.000Z'],
+      ['devolutivas.d1', null],
+      ['final', null],
+    ],
+  );
+});
+
 test('as outras etapas seguem como estavam: simulado pela etapa do anexo, e o marco final por último', () => {
   const p = projeto({
     simulados: { s1: { dataInicio: dia('2026-06-01'), dataFim: dia('2026-06-05'), ok: true, detalhes: '', anexosIds: [] } },

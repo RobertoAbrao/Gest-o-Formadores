@@ -14,6 +14,12 @@ export type TipoMarco =
 
 export interface MarcoLinhaDoTempo {
   tipo: TipoMarco;
+  /**
+   * Qual etapa do projeto é este marco, no mesmo nome da etapa dos anexos:
+   * 'migracao', 'implantacoes.0', 'diagnostica', 'simulados.s1', 'devolutivas.d2',
+   * 'eventos.0'; o marco final é 'final'. Usado pela revista para achar a etapa de volta.
+   */
+  chave: string;
   titulo: string;
   data?: string;
   descricao: { formadores: string; detalhes: string };
@@ -21,6 +27,8 @@ export interface MarcoLinhaDoTempo {
   concluido: boolean;
   /** Posição na linha do tempo. Marco sem data não entra. */
   ordem: Date;
+  /** Último dia da etapa, quando ela tem período (implantação, simulado, devolutiva). */
+  fim?: Date;
   dossieUrl?: string;
 }
 
@@ -49,6 +57,8 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
   const listaImplantacoes = implantacoesDoProjeto(projeto);
   const marcosDeImplantacao = listaImplantacoes.map((imp) => ({
     tipo: 'implantacao' as const,
+    chave: `implantacoes.${imp.indice}`,
+    fim: imp.dataFim?.toDate(),
     titulo: imp.titulo || (listaImplantacoes.length > 1 ? `Implantação ${imp.indice + 1}` : 'Implantação do Sistema'),
     data: imp.dataFim
       ? `De ${formatarData(imp.dataInicio)} a ${formatarData(imp.dataFim)}`
@@ -62,6 +72,7 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
   const candidatos: Array<Omit<MarcoLinhaDoTempo, 'ordem'> & { ordem?: Date }> = [
     {
       tipo: 'migracao',
+      chave: 'migracao',
       titulo: 'Migração de Dados',
       data: formatarData(projeto.dataMigracao),
       descricao: { formadores: '', detalhes: '' },
@@ -72,6 +83,7 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
     ...marcosDeImplantacao,
     {
       tipo: 'diagnostica',
+      chave: 'diagnostica',
       titulo: 'Avaliação Diagnóstica',
       data: formatarData(projeto.diagnostica?.data),
       descricao: { formadores: '', detalhes: projeto.diagnostica?.detalhes || '' },
@@ -83,6 +95,8 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
       const s = projeto.simulados?.[`s${i}`];
       return {
         tipo: 'simulado' as const,
+        chave: `simulados.s${i}`,
+        fim: s?.dataFim?.toDate(),
         titulo: `Simulado ${i}`,
         data: `De ${formatarData(s?.dataInicio)} a ${formatarData(s?.dataFim)}`,
         descricao: { formadores: '', detalhes: s?.detalhes || '' },
@@ -95,6 +109,8 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
       const d = projeto.devolutivas?.[`d${i}`];
       return {
         tipo: 'devolutiva' as const,
+        chave: `devolutivas.d${i}`,
+        fim: d?.dataFim?.toDate(),
         titulo: `Devolutiva ${i}`,
         data: `De ${formatarData(d?.dataInicio)} a ${formatarData(d?.dataFim)}`,
         descricao: descricaoDevolutiva(`d${i}`),
@@ -103,8 +119,9 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
         ordem: d?.dataInicio?.toDate(),
       };
     }),
-    ...(projeto.eventosAdicionais || []).map((evento) => ({
+    ...(projeto.eventosAdicionais || []).map((evento, indice) => ({
       tipo: 'evento' as const,
+      chave: `eventos.${indice}`,
       titulo: evento.titulo,
       data: formatarData(evento.data),
       descricao: { formadores: '', detalhes: evento.detalhes || '' },
@@ -123,6 +140,7 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
       projeto.dossieUrl
         ? {
             tipo: 'dossie',
+            chave: 'final',
             titulo: 'Dossiê Completo',
             descricao: { formadores: '', detalhes: '' },
             anexos: [],
@@ -132,6 +150,7 @@ export function montarLinhaDoTempo(projeto: ProjetoImplatancao, anexos: Anexo[])
           }
         : {
             tipo: 'concluido',
+            chave: 'final',
             titulo: 'Projeto Concluído',
             descricao: { formadores: '', detalhes: 'Todas as etapas foram finalizadas com sucesso.' },
             anexos: [],
