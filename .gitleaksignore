@@ -1,0 +1,3 @@
+# Chave WEB do Firebase: vai no código que todo visitante baixa, por desenho. Quem protege os
+# dados são as regras do Firestore. Segredo de verdade nunca entra nesta lista.
+4e3ce842d0abbe82362941d29fff30e915c582f7:src/lib/firebase.ts:gcp-api-key:8

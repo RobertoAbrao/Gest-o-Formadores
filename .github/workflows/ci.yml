@@ -8,32 +8,54 @@
 # Mesma versão de Node da produção: a Vercel usa 22.x, fixado em .nvmrc e em `engines`.
 name: CI
 
+# A TRAVA DO DEPLOY NÃO ESTÁ NESTE ARQUIVO, está no painel da Vercel (Deployment Checks):
+# o domínio de produção só recebe o deploy quando o job "CI" do commit passa. Renomear o job
+# solta a trava em silêncio (src/lib/infra/infra.test.ts reprova a troca). A "Fumaça em
+# produção" NUNCA entra nos Deployment Checks: ela espera o deploy, que passaria a esperá-la.
+
 on:
   push:
     branches: ['**']
   pull_request:
     branches: [main]
 
+# No main não se cancela: cada commit precisa do próprio resultado, senão o deploy dele fica parado.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
-  verificar:
-    name: Lint, tipos, testes, build e fumaça
+  ci:
+    # É este nome que a Vercel procura. Ver o cabeçalho.
+    name: CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # a varredura de segredos lê cada commit
+
+      # Antes do `npm ci`. A única exceção está em .gitleaksignore.
+      - name: Varredura de segredos
+        env:
+          GITLEAKS_VERSAO: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          origem="$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSAO}/gitleaks_${GITLEAKS_VERSAO}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --no-banner --verbose --gitleaks-ignore-path "$origem" "$origem"
 
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: package.json
           cache: npm
 
       - name: Instalar com o lockfile travado
@@ -62,7 +84,7 @@ jobs:
             sleep 1
           done
           falhou=0
-          for rota in / /dashboard /projetos /quadro /projeto-revista/fumaca; do
+          for rota in / /dashboard /projetos /quadro /projeto-revista/fumaca /privacidade; do
             codigo=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$rota")
             echo "$rota -> $codigo"
             [ "$codigo" = "200" ] || falhou=1
@@ -71,6 +93,45 @@ jobs:
           codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/dev/revista)
           echo "/dev/revista -> $codigo (esperado 404)"
           [ "$codigo" = "404" ] || { echo '/dev/revista não pode existir em produção'; falhou=1; }
+          # A rota da agenda precisa subir e recusar quem não está logado.
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3000/api/agenda)
+          echo "POST /api/agenda -> $codigo (esperado 401)"
+          [ "$codigo" = "401" ] || falhou=1
           curl -s http://localhost:3000/ | grep -q '<title>Gestão Pedagógica</title>' \
             || { echo 'a página inicial não trouxe o título esperado'; falhou=1; }
           if [ "$falhou" = 1 ]; then cat next-start.log; exit 1; fi
+
+  fumaca:
+    name: Fumaça em produção
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    env:
+      URL_PRODUCAO: https://gest-o-formadores.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - name: O deploy deste commit entrou no ar e responde
+        run: |
+          versao="$(node -p "require('./package.json').version")+${GITHUB_SHA::7}"
+          for tentativa in $(seq 1 20); do
+            if curl -sf "$URL_PRODUCAO/" | grep -qF "content=\"$versao\"" \
+              && [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL_PRODUCAO/privacidade")" = 200 ] \
+              && [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL_PRODUCAO/api/agenda")" = 401 ]; then
+              echo "Produção na versão $versao"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Produção não confirmou a versão $versao em 10 minutos. Voltar: vercel rollback <deploy anterior>."
+          exit 1
+      - name: Avisar — abre uma issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Produção não confirmou o deploy ${GITHUB_SHA::7}" \
+            --body "A fumaça em produção falhou: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

@@ -16,6 +16,7 @@ import { addDays, format, isWithinInterval, startOfDay } from 'date-fns';
 import { Loader2, Printer, Copy, RefreshCw, PlusCircle, CalendarDays } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLogo from '@/components/AppLogo';
+import { AgendaDaEquipe } from '@/components/agenda-google/agenda-da-equipe';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, Timestamp, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import type { ProjetoImplatancao, AlinhamentoTecnico, Formador, Demanda, HistoricoItem, Formacao } from '@/lib/types';
@@ -797,6 +798,8 @@ export default function CalendarioPage() {
                       <LegendContent />
                   </CardContent>
             </Card>
+
+            <AgendaDaEquipe />
 
             {cronogramaData.length > 0 && (
                  <Card className="mt-4">

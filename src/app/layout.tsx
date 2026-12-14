@@ -7,6 +7,8 @@ import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 export const metadata: Metadata = {
   title: 'Gestão Pedagógica',
   description: 'Portal de Apoio Pedagógico',
+  // Versão+commit no ar: a fumaça de produção confere por aqui.
+  other: { versao: process.env.VERSAO ?? 'local' },
   icons: {
     icon: '/icon.png',
   },
