@@ -9,6 +9,7 @@ import { google } from 'googleapis';
 import { NextRequest, NextResponse } from 'next/server';
 import { diaEmBrasilia } from '@/lib/agenda-google/dia';
 import { lerColecao } from '@/lib/agenda-google/firestore-servidor';
+import { lerChaveDeServico } from '@/lib/cobranca/chave';
 import { enviadorDoGmail } from '@/lib/cobranca/gmail';
 import { planejarCobrancas, type Dados } from '@/lib/cobranca/planejar';
 import type { Formacao } from '@/lib/types';
@@ -30,7 +31,7 @@ const CAMPOS_FORMACAO = [
 
 async function lerDados(chave: string): Promise<Dados> {
   const auth = new google.auth.GoogleAuth({
-    credentials: JSON.parse(chave),
+    credentials: lerChaveDeServico(chave),
     scopes: ['https://www.googleapis.com/auth/datastore'],
   });
   const token = await auth.getAccessToken();
