@@ -1,5 +1,9 @@
 # Mudanças
 
+## 1.0.0-alpha.6 — 14/12/2026
+
+- O aviso de checklist volta a ler o banco em produção.
+
 ## 1.0.0-alpha.5 — 14/12/2026
 
 - Para concluir uma formação, cada item do checklist precisa estar feito ou marcado como "Não
