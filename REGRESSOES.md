@@ -211,3 +211,14 @@ Passo a passo (logado como administrador, em `/calendario`):
 Vercel → projeto gest-o-formadores → Settings → Build and Deployment → **Deployment Checks**:
 tem de existir o check **CI** (GitHub), bloqueando o domínio, só em Production. A "Fumaça em
 produção" não pode estar nessa lista.
+
+## Calendário, "Todos os Projetos" (14/12/2026)
+
+**Área:** `src/components/calendario/` e `src/app/(app)/calendario/page.tsx`. A montagem é testada em
+`src/lib/calendario/visao-geral.test.ts`; o papel, não.
+
+1. `npm run dev` → `/dev/calendario` → `Ctrl+P`: **2 folhas** deitadas, o quadro inteiro na primeira.
+2. Logado, em `/calendario` → Todos os Projetos → **Imprimir**: sem menu lateral, sem folha em
+   branco e sem corte à esquerda.
+3. Voltar a um projeto: os botões **Imprimir Calendário** e **Imprimir Cronograma** continuam
+   funcionando como antes.

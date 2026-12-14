@@ -17,6 +17,8 @@ import { Loader2, Printer, Copy, RefreshCw, PlusCircle, CalendarDays } from 'luc
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLogo from '@/components/AppLogo';
 import { AgendaDaEquipe } from '@/components/agenda-google/agenda-da-equipe';
+import { VisaoGeralDoAno } from '@/components/calendario/visao-geral';
+import { CORES_DO_CALENDARIO } from '@/lib/calendario/cores';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, Timestamp, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import type { ProjetoImplatancao, AlinhamentoTecnico, Formador, Demanda, HistoricoItem, Formacao } from '@/lib/types';
@@ -558,22 +560,7 @@ export default function CalendarioPage() {
     return mods;
   }, [eventsByDateString]);
 
-  const modifierStyles = {
-    'continuidade-ferias': { backgroundColor: '#a3c0e8' },
-    'inicio-termino-aulas': { backgroundColor: '#ffff00' },
-    'inicio-termino-trimestre': { backgroundColor: '#3b82f6' },
-    'estudo-planejamento': { backgroundColor: '#90ee90' },
-    'feriado': { backgroundColor: '#ff0000', color: '#fff' },
-    'recesso': { backgroundColor: '#ffc107' },
-    'conselho': { backgroundColor: '#808080', color: '#fff' },
-    'inicio-ferias-2026': { backgroundColor: '#ffc0cb' },
-    'simulado': { backgroundColor: '#bbf7d0' },
-    'devolutiva': { backgroundColor: '#e9d5ff' },
-    'avaliacao': { border: '2px solid #fdba74' },
-    'implantacao': { backgroundColor: '#a78bfa' },
-    'migracao': { backgroundColor: '#5eead4' },
-    'avaliacao-diagnostica': { backgroundColor: '#f472b6' }
-  };
+  const modifierStyles = CORES_DO_CALENDARIO;
   
     const cronogramaData = useMemo<CronogramaItem[]>(() => {
     if (selectedProjectId === 'todos' || selectedProjectId === 'geral') {
@@ -674,6 +661,19 @@ export default function CalendarioPage() {
   };
 
   const isViewOnly = selectedProjectId === 'todos' || loading;
+  const visaoGeral = selectedProjectId === 'todos';
+
+  const eventosDaVisaoGeral = useMemo(
+    () =>
+      events.map(e => ({
+        type: e.type,
+        tooltip: e.tooltip,
+        projectName: e.projectName,
+        inicio: e.startDate.toDate(),
+        fim: e.endDate.toDate(),
+      })),
+    [events]
+  );
 
   const printTitle = useMemo(() => {
     if (selectedProjectId === 'todos') {
@@ -779,6 +779,13 @@ export default function CalendarioPage() {
                         Sincronizar Datas
                     </Button>
                 )}
+                {visaoGeral ? (
+                <Button onClick={() => window.print()} disabled={loading || events.length === 0}>
+                    <Printer className="mr-2 h-4 w-4" />
+                    Imprimir
+                </Button>
+                ) : (
+                <>
                 <Button onClick={handlePrintVisual} variant="outline" disabled={loading}>
                     <CalendarDays className="mr-2 h-4 w-4" />
                     Imprimir Calendário
@@ -787,9 +794,12 @@ export default function CalendarioPage() {
                     <Printer className="mr-2 h-4 w-4" />
                     Imprimir Cronograma
                 </Button>
+                </>
+                )}
               </div>
             </div>
             
+            {!visaoGeral && (
             <Card className='p-4 mt-4'>
                   <CardHeader className='p-2'>
                       <CardTitle className='text-lg'>Legenda</CardTitle>
@@ -798,10 +808,11 @@ export default function CalendarioPage() {
                       <LegendContent />
                   </CardContent>
             </Card>
+            )}
 
             <AgendaDaEquipe />
 
-            {cronogramaData.length > 0 && (
+            {!visaoGeral && cronogramaData.length > 0 && (
                  <Card className="mt-4">
                     <CardHeader>
                         <CardTitle>{printTitle}</CardTitle>
@@ -839,6 +850,7 @@ export default function CalendarioPage() {
                 </Card>
             )}
 
+            {!visaoGeral && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-4">
               {loading ? (
                 Array.from({ length: 12 }).map((_, i) => <Card key={i} className="h-80 flex items-center justify-center"><Loader2 className="animate-spin" /></Card>)
@@ -916,8 +928,15 @@ export default function CalendarioPage() {
                 )
               })}
             </div>
+            )}
         </div>
 
+        {visaoGeral && (loading
+          ? <Loader2 className="mx-auto h-6 w-6 animate-spin" />
+          : <VisaoGeralDoAno eventos={eventosDaVisaoGeral} ano={currentYear} cores={CORES_DO_CALENDARIO} />)}
+
+        {!visaoGeral && (
+        <>
         {/* Impressão do Cronograma (Tabela) */}
         <div className={cn("printable-area", printVisual && "hidden")}>
           <div className="space-y-12">
@@ -1029,6 +1048,9 @@ export default function CalendarioPage() {
                 Documento gerado automaticamente pelo Portal de Gestão Pedagógica - Editora LT
             </footer>
         </div>
+
+        </>
+        )}
 
         <Dialog open={isModalOpen} onOpenChange={handleModalOpenChange} modal={false}>
               <DialogContent className='no-print'>
