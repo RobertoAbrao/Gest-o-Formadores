@@ -92,6 +92,8 @@ jobs:
           # As páginas de exemplo (dados fictícios, sem login) só existem fora da produção.
           codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/dev/calendario)
           [ "$codigo" = "404" ] || { echo '/dev/calendario não pode existir em produção'; falhou=1; }
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/dev/dashboard)
+          [ "$codigo" = "404" ] || { echo '/dev/dashboard não pode existir em produção'; falhou=1; }
           codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/dev/revista)
           echo "/dev/revista -> $codigo (esperado 404)"
           [ "$codigo" = "404" ] || { echo '/dev/revista não pode existir em produção'; falhou=1; }

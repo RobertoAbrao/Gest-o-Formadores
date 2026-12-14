@@ -22,7 +22,7 @@ import { useRouter } from 'next/navigation';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { collection, doc, query, updateDoc, where } from 'firebase/firestore';
-import { AlertTriangle, Check, ChevronRight, Plus, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronRight, Plus } from 'lucide-react';
 
 import {
   AlertDialog,
@@ -35,7 +35,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -45,6 +45,7 @@ import { AgendaDoMes } from '@/components/dashboard/agenda-do-mes';
 import { ColunasAgenda } from '@/components/dashboard/colunas-agenda';
 import { FaixaFilas, type FilaDaFaixa } from '@/components/dashboard/faixa-filas';
 import { FormLembrete } from '@/components/dashboard/form-lembrete';
+import { CabecalhoDoDashboard, PainelDoDia } from '@/components/dashboard/painel';
 import { ItemDaAgenda, type AcoesDoItem } from '@/components/dashboard/item-agenda';
 import { FormDemanda } from '@/components/diario/form-diario';
 import { DetalhesFormacao } from '@/components/formacoes/detalhes-formacao';
@@ -329,31 +330,13 @@ function PainelDoAdministrador() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex flex-col gap-5 py-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-headline text-2xl font-bold tracking-tight sm:text-3xl">Dashboard</h1>
-            <p className="text-sm text-muted-foreground">
-              {dataPorExtenso.charAt(0).toUpperCase() + dataPorExtenso.slice(1)}
-              {!carregando && (
-                <>
-                  {' · '}
-                  <span className="font-semibold text-foreground">
-                    {pendentesHoje === 0
-                      ? 'nada pendente para hoje'
-                      : `${pendentesHoje} ${pendentesHoje === 1 ? 'item precisa' : 'itens precisam'} de você hoje`}
-                  </span>
-                </>
-              )}
-            </p>
-          </div>
-          <div className="flex shrink-0 gap-2">
-            <Button variant="outline" className="h-10" onClick={() => setLembreteAberto(true)} aria-label="Novo lembrete">
-              <Plus className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Lembrete</span>
-            </Button>
-            <AgendaDoMes itens={itens} hoje={hoje} />
-          </div>
-        </div>
+        <CabecalhoDoDashboard data={dataPorExtenso} pendentes={carregando ? null : pendentesHoje}>
+          <Button className="h-10 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => setLembreteAberto(true)} aria-label="Novo lembrete">
+            <Plus className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">Lembrete</span>
+          </Button>
+          <AgendaDoMes itens={itens} hoje={hoje} />
+        </CabecalhoDoDashboard>
 
         {falhas.length > 0 && (
           <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
@@ -367,30 +350,11 @@ function PainelDoAdministrador() {
 
         <FaixaFilas filas={filas} ativa={filaAtiva} carregando={carregando} onFiltrar={(id) => setFilaAtiva(id as FilaDeDemandaId | null)} />
 
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center gap-3 space-y-0 pb-2">
-            <CardTitle className="text-lg">Precisa de você</CardTitle>
-            {filtro && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-3 pr-1 text-sm font-semibold text-primary">
-                Filtrando: {filtro.rotulo}
-                <button type="button" aria-label="Limpar filtro" onClick={() => setFilaAtiva(null)} className="rounded-full p-0.5 hover:bg-primary/15">
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </span>
-            )}
-          </CardHeader>
-          <CardContent className="pb-3">
-            {carregando ? (
-              <EsqueletoDasColunas />
-            ) : tudoEmDia ? (
-              <TudoEmDia proximo={todos.adiante[0]} />
-            ) : filtroSoSemPrazo ? (
-              semPrazo.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nada nesta fila.</p>
-            ) : (
-              <ColunasAgenda grupos={grupos} filtrando={!!filtro} acoes={acoes} />
-            )}
-          </CardContent>
-
+        <PainelDoDia
+          filtro={filtro?.rotulo}
+          onLimparFiltro={() => setFilaAtiva(null)}
+          rodape={
+            <>
           {!carregando && semPrazo.length > 0 && (
             <Faixa
               titulo={`Sem prazo · ${semPrazo.length} ${semPrazo.length === 1 ? 'demanda' : 'demandas'}`}
@@ -411,7 +375,19 @@ function PainelDoAdministrador() {
               {listaDeItens(ontem)}
             </Faixa>
           )}
-        </Card>
+            </>
+          }
+        >
+          {carregando ? (
+            <EsqueletoDasColunas />
+          ) : tudoEmDia ? (
+            <TudoEmDia proximo={todos.adiante[0]} />
+          ) : filtroSoSemPrazo ? (
+            semPrazo.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nada nesta fila.</p>
+          ) : (
+            <ColunasAgenda grupos={grupos} filtrando={!!filtro} acoes={acoes} />
+          )}
+        </PainelDoDia>
 
         {/* ------------------------------------------------ diálogos: sempre montados, fora do carregamento */}
 

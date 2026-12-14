@@ -87,7 +87,7 @@ export function ItemDaAgenda({ item, acoes }: { item: ItemAgenda; acoes: AcoesDo
   let acao: ReactNode = null;
   if (item.tipo === 'formacao' && item.fase === 'encerrada') {
     acao = (
-      <Button size="sm" className="h-7 px-2.5 text-xs max-md:h-9" disabled={ocupado} onClick={() => acoes.onConcluirFormacao(item)}>
+      <Button size="sm" variant="outline" className="h-8 border-[#e7c960] bg-[#fff8d9] px-3 text-xs font-bold text-[#725900] hover:bg-accent max-md:h-9" disabled={ocupado} onClick={() => acoes.onConcluirFormacao(item)}>
         {ocupado && <Loader2 className="mr-1 h-3 w-3 animate-spin" />}
         Concluir
       </Button>
@@ -103,7 +103,7 @@ export function ItemDaAgenda({ item, acoes }: { item: ItemAgenda; acoes: AcoesDo
 
   return (
     <li className="group relative grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-md border-b px-1.5 py-2.5 last:border-b-0 hover:bg-muted/40 max-md:py-3">
-      <div className="relative z-10 flex justify-center text-muted-foreground">{marcador}</div>
+      <div className="relative z-10 flex justify-center text-[#647aa9]">{marcador}</div>
       <div className="min-w-0">
         {abrivel ? (
           <button
@@ -116,8 +116,8 @@ export function ItemDaAgenda({ item, acoes }: { item: ItemAgenda; acoes: AcoesDo
         ) : (
           <p className="line-clamp-2 text-sm font-semibold leading-snug">{item.titulo}</p>
         )}
-        {/* No computador a linha de contexto fica numa linha só; o prazo e o "Urgente" vêm primeiro e não são cortados. */}
-        <p className="mt-0.5 text-[13px] text-muted-foreground md:truncate">
+        {/* No computador o contexto ocupa no máximo duas linhas; o prazo e o "Urgente" vêm primeiro e não são cortados. */}
+        <p className="mt-0.5 text-[13px] text-muted-foreground md:line-clamp-2">
           {contexto.map((parte, i) => (
             <Fragment key={i}>
               {i > 0 && (

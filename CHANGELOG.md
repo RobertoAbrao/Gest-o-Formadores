@@ -1,5 +1,12 @@
 # Mudanças
 
+## 1.0.0-alpha.3 — 14/12/2026
+
+- Visual novo: menu lateral marinho com o item atual em amarelo e o perfil no rodapé, e cores
+  novas em todas as telas.
+- Dashboard: cartões de resumo e "Atrasados" numa coluna larga, com "Hoje" e "Próximos 7 dias"
+  ao lado.
+
 ## 1.0.0-alpha.2 — 14/12/2026
 
 - Calendário, "Todos os Projetos": o ano por município numa folha e todas as datas por mês na
