@@ -41,6 +41,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuth } from '@/hooks/use-auth';
+import { SincronizadorAgenda } from '@/components/agenda-google/sincronizador';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -103,6 +104,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
+      {user.perfil === 'administrador' && <SincronizadorAgenda />}
       <SidebarNav links={navLinks} user={user} onLogout={handleLogout} />
       <div className="flex flex-col">
         <header className="flex h-14 items-center justify-between gap-4 border-b border-primary/50 bg-primary px-4 lg:h-[60px] lg:px-6">

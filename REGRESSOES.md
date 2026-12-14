@@ -189,3 +189,25 @@ Passo a passo (logado como administrador, num projeto de teste → menu ⋯ → 
    continua faltando.
 7. **Sair sem salvar:** com "Alterações não salvas", feche a aba ou recarregue: o navegador
    pergunta antes. **Descartar** volta ao que estava salvo.
+
+## Agenda da equipe no Google (14/12/2026)
+
+**Área:** `src/lib/agenda-google/`, `src/app/api/agenda/` e `src/components/agenda-google/`.
+
+**Por que é manual:** depende do login e da agenda de verdade. As regras (o que criar, mudar,
+apagar e deixar de fora) são testadas em `src/lib/agenda-google/*.test.ts`.
+
+Passo a passo (logado como administrador, em `/calendario`):
+
+1. **Ver o que mudaria** mostra as listas e não grava nada na agenda do Google.
+2. **Atualizar agora** duas vezes seguidas: na segunda, 0 criados, 0 alterados, 0 apagados.
+3. Mude a data de uma etapa num projeto de teste: em até 1 minuto o evento muda no Google,
+   sem cópia na data antiga.
+4. Um evento digitado à mão no Google aparece no cartão "Agenda da equipe" e continua igual
+   depois de atualizar.
+
+## Trava do deploy (painel da Vercel, fora do git)
+
+Vercel → projeto gest-o-formadores → Settings → Build and Deployment → **Deployment Checks**:
+tem de existir o check **CI** (GitHub), bloqueando o domínio, só em Production. A "Fumaça em
+produção" não pode estar nessa lista.

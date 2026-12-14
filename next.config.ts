@@ -1,7 +1,11 @@
 import type {NextConfig} from 'next';
 import {PHASE_DEVELOPMENT_SERVER} from 'next/constants';
+import {version} from './package.json';
+
+const commit = (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || 'local').slice(0, 7);
 
 const nextConfig: NextConfig = {
+  env: {VERSAO: `${version}+${commit}`},
   /* config options here */
   // Erro de tipo derruba o build (desde 25/11/2026). Antes era ignorado, e foi assim que
   // a linha do tempo passou meses lendo um campo que não existe mais (`dataImplantacao`).
