@@ -36,7 +36,7 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # a varredura de segredos lê cada commit
 
@@ -113,7 +113,7 @@ jobs:
     env:
       URL_PRODUCAO: https://gest-o-formadores.vercel.app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: O deploy deste commit entrou no ar e responde
         run: |
           versao="$(node -p "require('./package.json').version")+${GITHUB_SHA::7}"
