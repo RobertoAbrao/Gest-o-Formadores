@@ -221,7 +221,8 @@ const toolDefinitions = [
       status: z.enum(['preparacao', 'em-formacao', 'pos-formacao', 'concluido', 'arquivado']),
     }),
     execute: async ({ id, status }: { id: string; status: string }) => {
-      await updateFormacaoStatus(id, status as any);
+      const recusa = await updateFormacaoStatus(id, status as any);
+      if (recusa) return `Não alterei o status: ${recusa}`;
       return `Status da formação ${id} atualizado para: ${status}`;
     },
   },

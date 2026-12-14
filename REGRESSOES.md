@@ -259,3 +259,18 @@ O que olhar:
 - **Celular (390 px):** em `/materiais`, todas as abas de tipo aparecem, sem ficar atrás dos
   cartões; em `/calendario`, os botões do topo descem de linha em vez de sair da tela
   (os dois estavam assim em 14/12/2026).
+
+## Checklist: trava e cobrança por email (14/12/2026)
+
+**Área:** `src/components/formacoes/`, `src/lib/cobranca/`, `src/app/api/cobranca-checklist/` e
+`vercel.json`. As regras são testadas em `src/lib/cobranca/cobranca.test.ts`; o clique, o envio
+e a tarefa agendada, não.
+
+1. Numa formação de teste que já começou, com itens em aberto: "Marcar como concluída" fica
+   desligado e diz quantos faltam, no detalhe; o card do Acompanhamento pede o checklist; o
+   "Concluir" do Dashboard abre o detalhe.
+2. Marque **"Não se aplica"** num item, salve uma observação nele e recarregue: continua
+   dispensado e riscado.
+3. Vercel → Settings → **Cron Jobs**: existe `/api/cobranca-checklist`, diário.
+4. Em `vercel logs`, a linha `cobranca-checklist:` do dia traz `"falhas":0` e
+   `"envioConfigurado":true`.

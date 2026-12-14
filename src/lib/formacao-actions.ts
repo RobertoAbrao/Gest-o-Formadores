@@ -3,6 +3,7 @@
 
 import { doc, updateDoc, collection, addDoc, query, where, getDocs, limit, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { bloqueioDaMudanca } from './checklist-formacao';
 import type { Formacao, FormadorStatus, Demanda } from './types';
 import type { User } from '@/hooks/use-auth';
 
@@ -28,6 +29,9 @@ export const changeFormacaoStatus = async (
         throw new Error("Usuário não autenticado.");
     }
     
+    const bloqueio = bloqueioDaMudanca(formacao, newStatus);
+    if (bloqueio) throw new Error(bloqueio);
+
     // 1. Update the formation status
     const formacaoRef = doc(db, 'formacoes', formacao.id);
     await updateDoc(formacaoRef, { status: newStatus });

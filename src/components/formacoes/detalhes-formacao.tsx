@@ -21,7 +21,7 @@ import { differenceInCalendarDays } from 'date-fns';
 import { db } from '@/lib/firebase';
 import type { Formacao, Formador, Material, Anexo, FormadorStatus, Despesa, TipoDespesa, Avaliacao, AvaliacaoSecretaria, LogisticaViagem, ChecklistItem } from '@/lib/types';
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
-import { Loader2, User, MapPin, Calendar, Paperclip, UploadCloud, File as FileIcon, Trash2, Archive, DollarSign, Info, Eye, Utensils, Car, Building, Book, Grip, Hash, Users, Star, ClipboardCheck, FileText, FileType, Sparkles, ToggleLeft, ToggleRight, PlaneTakeoff, PlaneLanding, Hotel, CalendarCheck2, Image as ImageIcon, Download, Printer, RotateCcw, ListChecks, MessageSquare, MessageSquareText, Copy, Mail, CheckCircle, Pencil, Megaphone } from 'lucide-react';
+import { Loader2, User, MapPin, Calendar, Paperclip, UploadCloud, File as FileIcon, Trash2, Archive, DollarSign, Info, Eye, Utensils, Car, Building, Book, Grip, Hash, Users, Star, ClipboardCheck, FileText, FileType, Sparkles, ToggleLeft, ToggleRight, PlaneTakeoff, PlaneLanding, Hotel, CalendarCheck2, Image as ImageIcon, Download, Printer, RotateCcw, ListChecks, Copy, Mail, CheckCircle, Pencil, Megaphone } from 'lucide-react';
 import { Badge } from '../ui/badge';
 import { Separator } from '../ui/separator';
 import { Button } from '../ui/button';
@@ -29,7 +29,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { changeFormacaoStatus } from '@/lib/formacao-actions';
 import { FASES, faseDaFormacao, podeConcluir } from '@/lib/fase-formacao';
-import { CHECKLIST_ITENS, itemMarcado, progressoChecklist, type FaseChecklist } from '@/lib/checklist-formacao';
+import { bloqueioDaMudanca, mudarItem, progressoChecklist } from '@/lib/checklist-formacao';
+import { FaseDoChecklist } from './fase-do-checklist';
 import { tituloDaFormacao } from '@/components/quadro/quadro-modelo';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/table';
@@ -42,7 +43,6 @@ import { Progress } from '../ui/progress';
 import { Switch } from '../ui/switch';
 import { Label } from '../ui/label';
 import Link from 'next/link';
-import { Checkbox } from '../ui/checkbox';
 import { Textarea } from '../ui/textarea';
 import { cn } from '@/lib/utils';
 
@@ -514,29 +514,18 @@ export function DetalhesFormacao({ formacaoId, onClose, isArchived = false, onEd
         }
     }
 
-    const handleChecklistChange = async (itemId: string, checked: boolean) => {
+    /** Grava um item do checklist e atualiza a tela. */
+    const gravarItem = async (itemId: string, mudanca: Partial<ChecklistItem>) => {
         if (!formacao) return;
         try {
-            const formacaoRef = doc(db, 'formacoes', formacao.id);
-            const currentItem = formacao.checklist?.[itemId];
-
-            // Prepare new value, preserving observation if it exists
-            const currentObservation = (typeof currentItem === 'object' && currentItem !== null) ? currentItem.observation : '';
-            const newValue = { checked, observation: currentObservation || '' };
-
-            await updateDoc(formacaoRef, {
-                [`checklist.${itemId}`]: newValue,
-            });
-
-            // Optimistic update
-            setFormacao(prev => {
-                if (!prev) return null;
-                const newChecklist = { ...(prev.checklist || {}), [itemId]: newValue };
-                return { ...prev, checklist: newChecklist };
-            });
+            const novo = mudarItem(formacao.checklist?.[itemId], mudanca);
+            await updateDoc(doc(db, 'formacoes', formacao.id), { [`checklist.${itemId}`]: novo });
+            setFormacao(prev => prev ? { ...prev, checklist: { ...(prev.checklist || {}), [itemId]: novo } } : null);
+            return true;
         } catch (error) {
             console.error("Erro ao atualizar o checklist:", error);
             toast({ variant: "destructive", title: "Erro", description: "Não foi possível salvar o item do checklist." });
+            return false;
         }
     };
 
@@ -549,32 +538,11 @@ export function DetalhesFormacao({ formacaoId, onClose, isArchived = false, onEd
     };
 
     const handleSaveObservation = async () => {
-        if (!formacao || !editingObservation) return;
-        const { itemId } = editingObservation;
-
-        try {
-            const formacaoRef = doc(db, 'formacoes', formacao.id);
-            const currentItem = formacao.checklist?.[itemId];
-            const isChecked = typeof currentItem === 'object' ? currentItem.checked : !!currentItem;
-
-            await updateDoc(formacaoRef, {
-                [`checklist.${itemId}`]: { checked: isChecked, observation: observationText },
-            });
-
-            // Optimistically update local state
-            setFormacao(prev => {
-                if (!prev) return null;
-                const newChecklist = { ...prev.checklist };
-                newChecklist[itemId] = { checked: isChecked, observation: observationText };
-                return { ...prev, checklist: newChecklist };
-            });
-
+        if (!editingObservation) return;
+        if (await gravarItem(editingObservation.itemId, { observation: observationText })) {
             toast({ title: "Sucesso", description: "Observação salva." });
             setIsObservationModalOpen(false);
             setEditingObservation(null);
-        } catch (error) {
-            console.error("Erro ao salvar observação:", error);
-            toast({ variant: "destructive", title: "Erro", description: "Não foi possível salvar a observação." });
         }
     };
 
@@ -936,6 +904,7 @@ export function DetalhesFormacao({ formacaoId, onClose, isArchived = false, onEd
         ? formadores.map(f => f.nomeCompleto).join(', ')
         : (formacao.formadoresNomes || []).join(', ');
     const local = [formacao.municipio, formacao.uf].filter(Boolean).join('/');
+    const bloqueio = bloqueioDaMudanca(formacao, 'concluido');
 
     return (
         <>
@@ -979,7 +948,7 @@ export function DetalhesFormacao({ formacaoId, onClose, isArchived = false, onEd
 
                 <div className="flex flex-wrap gap-2">
                     {!arquivada && podeConcluir(fase) && (
-                        <Button onClick={handleConcluir} disabled={mudandoStatus} className="h-10 sm:h-9">
+                        <Button onClick={handleConcluir} disabled={mudandoStatus || !!bloqueio} className="h-10 sm:h-9">
                             {mudandoStatus ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle className="mr-2 h-4 w-4" />}
                             Marcar como concluída
                         </Button>
@@ -1011,6 +980,9 @@ export function DetalhesFormacao({ formacaoId, onClose, isArchived = false, onEd
                         </Button>
                     )}
                 </div>
+                {!arquivada && podeConcluir(fase) && bloqueio && (
+                    <p className="text-xs font-medium text-destructive">Para concluir: {bloqueio}</p>
+                )}
             </DialogHeader>
 
             {/* Cabeçalho e abas ficam parados; só o conteúdo da aba rola. */}
@@ -1041,7 +1013,8 @@ export function DetalhesFormacao({ formacaoId, onClose, isArchived = false, onEd
                                             fase={faseChecklist}
                                             formacao={formacao}
                                             desabilitado={arquivada}
-                                            onMarcar={handleChecklistChange}
+                                            onMarcar={(itemId, checked) => gravarItem(itemId, { checked })}
+                                            onNaoSeAplica={(itemId, naoSeAplica) => gravarItem(itemId, { naoSeAplica, ...(naoSeAplica && { checked: false }) })}
                                             onObservacao={handleOpenObservationModal}
                                         />
                                     ))}
@@ -1509,82 +1482,5 @@ function ValorHospedagem({ item }: { item: LogisticaViagem }) {
                 {formatCurrency(item.valorDiaria)} × {noites} {noites === 1 ? 'noite' : 'noites'}
             </span>
         </span>
-    );
-}
-
-/**
- * Uma fase do checklist (antes / no dia / após).
- *
- * Fica FORA do DetalhesFormacao de propósito: declarado dentro do render, virava um
- * componente novo a cada render, o React o desmontava e remontava a cada clique, e
- * o checkbox perdia o foco.
- */
-function FaseDoChecklist({
-    titulo,
-    fase,
-    formacao,
-    desabilitado,
-    onMarcar,
-    onObservacao,
-}: {
-    titulo: string;
-    fase: FaseChecklist;
-    formacao: Formacao;
-    desabilitado: boolean;
-    onMarcar: (itemId: string, checked: boolean) => void;
-    onObservacao: (itemId: string) => void;
-}) {
-    const items = CHECKLIST_ITENS.filter(item => item.phase === fase);
-    const { feitos, total } = progressoChecklist(formacao, fase);
-    const progress = total > 0 ? (feitos / total) * 100 : 0;
-
-    return (
-        <AccordionItem value={fase}>
-            <AccordionTrigger>
-                <div className='flex flex-col items-start gap-2'>
-                    <span className='font-semibold text-base'>{titulo}</span>
-                    <div className='flex items-center gap-2'>
-                        <Progress value={progress} className="w-32 h-2" />
-                        <span className='text-xs text-muted-foreground'>{feitos} de {total}</span>
-                    </div>
-                </div>
-            </AccordionTrigger>
-            <AccordionContent>
-                <div className="space-y-1 pl-1">
-                    {items.map(item => {
-                        const valor = formacao.checklist?.[item.id];
-                        const marcado = itemMarcado(valor);
-                        const observacao = typeof valor === 'object' && valor !== null ? valor.observation : '';
-
-                        return (
-                            <div key={item.id} className="flex min-h-10 items-center gap-3">
-                                <Checkbox
-                                    id={item.id}
-                                    checked={marcado}
-                                    onCheckedChange={(checked) => onMarcar(item.id, !!checked)}
-                                    disabled={desabilitado}
-                                />
-                                <label
-                                    htmlFor={item.id}
-                                    className="flex-grow text-sm font-normal leading-snug peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                                >
-                                    {item.label}
-                                </label>
-                                <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="h-9 w-9 shrink-0 text-muted-foreground"
-                                    onClick={() => onObservacao(item.id)}
-                                    disabled={desabilitado}
-                                    aria-label={observacao ? 'Ver observação' : 'Adicionar observação'}
-                                >
-                                    {observacao ? <MessageSquareText className="h-4 w-4 text-primary" /> : <MessageSquare className="h-4 w-4" />}
-                                </Button>
-                            </div>
-                        );
-                    })}
-                </div>
-            </AccordionContent>
-        </AccordionItem>
     );
 }

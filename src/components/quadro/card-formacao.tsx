@@ -26,7 +26,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { progressoChecklist } from '@/lib/checklist-formacao';
+import { bloqueioDaMudanca, progressoChecklist } from '@/lib/checklist-formacao';
 import { cn } from '@/lib/utils';
 import { formadoresCurto, periodoCurto, tituloDaFormacao, type ContextoCard } from './quadro-modelo';
 
@@ -247,7 +247,11 @@ export function CardFormacao({
         </span>
       </div>
 
-      {fase === 'encerrada' ? (
+      {fase === 'encerrada' && bloqueioDaMudanca(f, 'concluido') ? (
+        <Button size="sm" variant="outline" className="mt-2.5 h-10 w-full text-xs font-bold lg:h-8" onClick={acionar(onAbrir)}>
+          Completar o checklist para concluir
+        </Button>
+      ) : fase === 'encerrada' ? (
         <Button size="sm" className="mt-2.5 h-10 w-full border border-[#ebc957] text-xs font-bold lg:h-8" disabled={ocupado} onClick={acionar(onConcluir)}>
           {ocupado ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle className="h-3.5 w-3.5" />}
           Concluir

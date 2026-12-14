@@ -481,7 +481,8 @@ async function execCriarFormacao(args: Record<string, unknown>) {
 }
 
 async function execAtualizarStatusFormacao(args: Record<string, unknown>) {
-  await updateFormacaoStatus(args.id as string, args.status as any);
+  const recusa = await updateFormacaoStatus(args.id as string, args.status as any);
+  if (recusa) return `Não alterei o status: ${recusa}`;
   return `✅ Status da formação ${args.id} atualizado para: ${args.status}`;
 }
 
