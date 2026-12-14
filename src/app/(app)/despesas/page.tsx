@@ -32,6 +32,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Badge } from '@/components/ui/badge';
 import { DetalhesDespesa } from '@/components/despesas/detalhes-despesa';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
@@ -175,14 +176,8 @@ export default function DespesasPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-        <div className="flex items-center justify-between">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Relatório de Despesas</h1>
-                <p className="text-muted-foreground">
-                    Adicione e gerencie seus gastos com as formações.
-                </p>
-            </div>
-            <Dialog open={isFormDialogOpen} onOpenChange={handleDialogChange(setIsFormDialogOpen)}>
+        <CabecalhoDaPagina titulo="Relatório de Despesas" descricao="Adicione e gerencie seus gastos com as formações.">
+          <Dialog open={isFormDialogOpen} onOpenChange={handleDialogChange(setIsFormDialogOpen)}>
                 <DialogTrigger asChild>
                     <Button disabled={!isFormadorAtivo}>
                         <PlusCircle className="mr-2 h-4 w-4" />
@@ -203,7 +198,7 @@ export default function DespesasPage() {
                     </ScrollArea>
                 </DialogContent>
             </Dialog>
-        </div>
+        </CabecalhoDaPagina>
         
         {!isFormadorAtivo && (
             <Alert>

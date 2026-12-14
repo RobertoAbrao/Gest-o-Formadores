@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.0.0-alpha.4 — 14/12/2026
+
+- Acompanhamento no visual novo: cartões de resumo, busca com filtros e colunas. A coluna
+  "Encerrada" passa a se chamar "Falta concluir" e o "Editar" vai para o menu "···" do card.
+- Todas as demais telas no mesmo padrão de cabeçalho, cartões, tabelas e janelas; login,
+  formulários públicos e privacidade com a faixa da marca.
+- No celular, as abas de Materiais e os botões do Calendário não ficam mais cortados.
+
 ## 1.0.0-alpha.3 — 14/12/2026
 
 - Visual novo: menu lateral marinho com o item atual em amarelo e o perfil no rodapé, e cores

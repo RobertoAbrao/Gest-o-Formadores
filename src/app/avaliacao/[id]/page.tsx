@@ -26,6 +26,7 @@ import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Textarea } from '@/components/ui/textarea';
 import type { Formacao, Formador } from '@/lib/types';
+import { CascaPublica } from '@/components/layout/casca-publica';
 
 
 const ufs = [
@@ -236,21 +237,25 @@ export default function AvaliacaoPage() {
 
   if (isSubmitted) {
     return (
-        <div className="flex flex-col items-center justify-center h-screen gap-4 text-center">
-            <CheckCircle2 className="h-16 w-16 text-green-500" />
-            <h1 className="text-2xl font-bold">Obrigado pela sua avaliação!</h1>
-            <p className="text-muted-foreground">Seu feedback é muito importante para nós.</p>
-        </div>
+        <CascaPublica>
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+              <CheckCircle2 className="h-16 w-16 text-green-500" />
+              <h1 className="text-2xl font-bold">Obrigado pela sua avaliação!</h1>
+              <p className="text-muted-foreground">Seu feedback é muito importante para nós.</p>
+          </div>
+        </CascaPublica>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen gap-4 text-center">
-        <ShieldOff className="h-16 w-16 text-destructive" />
-        <h1 className="text-2xl font-bold text-destructive">Acesso Negado</h1>
-        <p className="text-muted-foreground max-w-sm">{error}</p>
-      </div>
+      <CascaPublica>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <ShieldOff className="h-16 w-16 text-destructive" />
+          <h1 className="text-2xl font-bold text-destructive">Acesso Negado</h1>
+          <p className="text-muted-foreground max-w-sm">{error}</p>
+        </div>
+      </CascaPublica>
     );
   }
 
@@ -259,11 +264,11 @@ export default function AvaliacaoPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 py-6 h-full items-center bg-muted">
-        <div className="w-full max-w-4xl p-4 md:p-8">
+    <CascaPublica>
+        <div className="w-full max-w-4xl">
             <Card>
                 <CardHeader>
-                    <CardTitle className='flex items-center gap-3'>
+                    <CardTitle className='flex items-center gap-3 font-headline text-2xl'>
                         <ClipboardCheck className='h-7 w-7 text-primary' />
                         Formulário de Avaliação
                     </CardTitle>
@@ -682,6 +687,6 @@ export default function AvaliacaoPage() {
                 </CardContent>
             </Card>
         </div>
-    </div>
+    </CascaPublica>
   );
 }

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { collection, getDocs } from 'firebase/firestore';
 import * as XLSX from 'xlsx';
 import { format } from 'date-fns';
-import { Download, Loader2, Search, Mail, Users, CalendarRange } from 'lucide-react';
+import { Download, Loader2, Search, Mail, Users, CalendarRange, MailCheck, MailX } from 'lucide-react';
+import { CartaoResumo } from '@/components/layout/cartao-resumo';
 
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/hooks/use-auth';
@@ -16,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Avaliacao } from '@/lib/types';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 type Autorizacao = 'Sim' | 'Não' | 'Não informado';
 
@@ -250,13 +252,7 @@ export default function AvaliacoesPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">E-mails das Avaliações</h1>
-        <p className="text-muted-foreground">
-          Todas as respostas do formulário público, de todos os anos. Uma pessoa que avaliou
-          várias formações aparece uma vez só.
-        </p>
-      </div>
+      <CabecalhoDaPagina titulo="E-mails das Avaliações" descricao="Todas as respostas do formulário público, de todos os anos. Uma pessoa que avaliou várias formações aparece uma vez só." />
 
       {loading ? (
         <div className="flex h-[50vh] items-center justify-center">
@@ -265,36 +261,19 @@ export default function AvaliacoesPage() {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription className="flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5" /> Avaliações respondidas
-                </CardDescription>
-                <CardTitle className="text-3xl">{avaliacoes.length}</CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription className="flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5" /> E-mails diferentes
-                </CardDescription>
-                <CardTitle className="text-3xl">{contatos.length}</CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Autorizam receber e-mail</CardDescription>
-                <CardTitle className="text-3xl text-emerald-600">{resumo.sim}</CardTitle>
-              </CardHeader>
-            </Card>
-            <Card>
-              <CardHeader className="pb-2">
-                <CardDescription>Não autorizam / não informaram</CardDescription>
-                <CardTitle className="text-3xl">
+            <CartaoResumo Icone={Mail} tom="azul" valor={avaliacoes.length} rotulo="Avaliações respondidas" />
+            <CartaoResumo Icone={Users} tom="neutro" valor={contatos.length} rotulo="E-mails diferentes" />
+            <CartaoResumo Icone={MailCheck} tom="verde" valor={resumo.sim} rotulo="Autorizam receber e-mail" />
+            <CartaoResumo
+              Icone={MailX}
+              tom="ambar"
+              valor={
+                <>
                   {resumo.nao} <span className="text-base font-normal text-muted-foreground">/ {resumo.semResposta}</span>
-                </CardTitle>
-              </CardHeader>
-            </Card>
+                </>
+              }
+              rotulo="Não autorizam / não informaram"
+            />
           </div>
 
           <Card>

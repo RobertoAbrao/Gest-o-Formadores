@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DetalhesFormacao } from '@/components/formacoes/detalhes-formacao';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 export default function ArquivadosPage() {
   const [formacoes, setFormacoes] = useState<Formacao[]>([]);
@@ -98,14 +99,7 @@ export default function ArquivadosPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-        <div className="flex items-center justify-between">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Formações Arquivadas</h1>
-                <p className="text-muted-foreground">
-                    Consulte o histórico de formações organizadas por ano de conclusão.
-                </p>
-            </div>
-        </div>
+        <CabecalhoDaPagina titulo="Formações Arquivadas" descricao="Consulte o histórico de formações organizadas por ano de conclusão." />
       
       {formacoes.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 border-2 border-dashed rounded-lg">

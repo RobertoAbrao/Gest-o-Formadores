@@ -106,7 +106,7 @@ export default function MaterialViewerPage() {
 
     return (
         <div className="flex flex-col h-screen bg-muted/30">
-            <header className="flex-shrink-0 bg-background border-b p-4">
+            <header className="flex-shrink-0 bg-card border-b p-4 shadow-sm">
                 <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
                     <div className="flex-grow min-w-0">
                          <Button variant="outline" size="sm" asChild className="mb-2">

@@ -25,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 
 const materialTypes: MaterialType[] = ['PDF', 'Vídeo', 'Link Externo', 'Documento Word', 'Apresentação', 'Pasta'];
@@ -136,14 +137,8 @@ export default function MateriaisPage() {
             setIsFormDialogOpen(open);
             if (!open) setSelectedMaterial(null);
         }}>
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight font-headline">Materiais de Apoio</h1>
-                    <p className="text-muted-foreground">
-                        {isAdmin ? 'Adicione e gerencie os materiais para os formadores.' : 'Acesse os materiais de apoio mais recentes.'}
-                    </p>
-                </div>
-                {isAdmin && (
+            <CabecalhoDaPagina titulo="Materiais de Apoio" descricao={<>{isAdmin ? 'Adicione e gerencie os materiais para os formadores.' : 'Acesse os materiais de apoio mais recentes.'}</>}>
+              {isAdmin && (
                     <DialogTrigger asChild>
                         <Button>
                             <PlusCircle className="mr-2 h-4 w-4" />
@@ -151,7 +146,7 @@ export default function MateriaisPage() {
                         </Button>
                     </DialogTrigger>
                 )}
-            </div>
+            </CabecalhoDaPagina>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                 <DialogTitle>{selectedMaterial ? 'Editar Material' : 'Novo Material'}</DialogTitle>
@@ -180,7 +175,7 @@ export default function MateriaisPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-7">
+            <TabsList className="grid h-auto w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-7">
                 <TabsTrigger value="todos">Todos</TabsTrigger>
                 {materialTypes.map(type => (
                     <TabsTrigger key={type} value={type}>{type}</TabsTrigger>

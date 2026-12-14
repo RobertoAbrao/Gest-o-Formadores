@@ -57,7 +57,7 @@ export default function ExemploDashboard() {
       <TooltipProvider>
         <div className="flex flex-col gap-5 py-6">
           <CabecalhoDoDashboard data="segunda-feira, 14 de dezembro de 2026" pendentes={8}>
-            <Button className="h-10 bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button className="h-10">
               <Plus className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">Lembrete</span>
             </Button>

@@ -1,7 +1,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD8zReB4NvFBgd5WRmNS3aN0g4Z5InEsaE",
@@ -13,7 +13,16 @@ const firebaseConfig = {
   measurementId: "G-KJ13TS306C"
 };
 
+// Só no `next dev` com NEXT_PUBLIC_EMULADOR=1: usa o emulador na máquina, com dados inventados.
+// O projeto "demo-" não existe na nuvem, então nada daqui alcança o banco real.
+const emulador = process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_EMULADOR === '1';
+
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(emulador ? { ...firebaseConfig, projectId: 'demo-gestao' } : firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+if (emulador) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8085);
+}

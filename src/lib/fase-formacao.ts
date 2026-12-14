@@ -36,20 +36,20 @@ export const FASES: Record<FaseFormacao, { titulo: string; dica: string; ponto: 
   acontecendo: {
     titulo: 'Acontecendo',
     dica: 'Hoje está entre a data de início e a de fim.',
-    ponto: 'bg-sky-500',
-    selo: 'border-sky-500/40 bg-sky-500/10 text-sky-800 dark:text-sky-400',
-  },
-  encerrada: {
-    titulo: 'Encerrada',
-    dica: 'A data de fim já passou e ninguém marcou como concluída.',
     ponto: 'bg-amber-500',
     selo: 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400',
+  },
+  encerrada: {
+    titulo: 'Falta concluir',
+    dica: 'A data de fim já passou e ninguém marcou como concluída.',
+    ponto: 'bg-destructive',
+    selo: 'border-destructive/30 bg-destructive/10 text-destructive',
   },
   concluida: {
     titulo: 'Concluída',
     dica: 'Alguém marcou como concluída.',
-    ponto: 'bg-violet-500',
-    selo: 'border-violet-500/40 bg-violet-500/10 text-violet-800 dark:text-violet-400',
+    ponto: 'bg-[#7287b5]',
+    selo: 'border-[#7287b5]/40 bg-[#7287b5]/10 text-[#46597f]',
   },
   arquivada: {
     titulo: 'Arquivada',

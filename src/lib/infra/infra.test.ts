@@ -17,3 +17,10 @@ test('versão: toda versão do package.json tem entrada no CHANGELOG', () => {
   const { version } = JSON.parse(ler('package.json'));
   assert.ok(ler('CHANGELOG.md').includes(`## ${version} `), `falta "## ${version}" no CHANGELOG.md`);
 });
+
+// 14/12/2026: a bolinha da coluna "Concluída" sumiu do Acompanhamento. A cor era escrita em
+// src/lib/fase-formacao.ts, pasta que o Tailwind não lia: a classe não era gerada, sem erro nenhum.
+test('visual: o Tailwind lê src/lib, onde há cores de fase e de alerta', () => {
+  const config = ler('tailwind.config.ts');
+  assert.match(config, /'\.\/src\/lib\/\*\*\/\*\.\{[^}]*ts[^}]*\}'/);
+});
