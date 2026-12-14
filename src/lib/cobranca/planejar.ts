@@ -24,6 +24,14 @@ export const INICIO_DO_AVISO_APOS = '2026-12-14';
 
 export const APP = 'https://gest-o-formadores.vercel.app';
 
+/**
+ * Logins que não têm caixa de email: o aviso vai para o endereço ao lado. Criar o apelido no
+ * Google Workspace dispensa a linha.
+ */
+const CAIXA_DO_LOGIN: Record<string, string> = {
+  'amarantamachado@editoralt.com.br': 'amaranta@editoralt.com.br',
+};
+
 interface Regra {
   fase: FaseChecklist;
   referencia: 'inicio' | 'fim';
@@ -94,7 +102,8 @@ export function planejarCobrancas({ formacoes, projetos, usuarios }: Dados, hoje
 
       const projeto = f.projetoId ? projetoPorId.get(f.projetoId) : undefined;
       const responsavel = projeto?.responsavelId ? usuarioPorId.get(projeto.responsavelId) : undefined;
-      const emailDoResponsavel = responsavel?.email?.trim().toLowerCase();
+      const login = responsavel?.email?.trim().toLowerCase();
+      const emailDoResponsavel = login && (CAIXA_DO_LOGIN[login] ?? login);
       const nome = projeto?.responsavelNome || responsavel?.nome;
 
       const titulo = tituloDaFormacao(f);
