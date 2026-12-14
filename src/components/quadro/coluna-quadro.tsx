@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ChevronDown, Inbox } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { FASES, type FaseFormacao } from '@/lib/fase-formacao';
 import { cn } from '@/lib/utils';
 
-/** Cards renderizados de saída; o resto entra no "Ver mais" (Concluída cresce sem parar). */
+/** Poucos de saída, para o quadro caber na tela; o resto entra no "Ver outras" (Concluída cresce sem parar). */
+const PRIMEIRAS = 5;
 const PAGINA = 25;
 
 export function ColunaQuadro<T>({
@@ -26,20 +25,26 @@ export function ColunaQuadro<T>({
   renderCard: (item: T) => ReactNode;
   className?: string;
 }) {
-  const [limite, setLimite] = useState(PAGINA);
+  const [extra, setExtra] = useState(0);
   const config = FASES[fase];
-  const visiveis = itens.slice(0, limite);
+  const visiveis = itens.slice(0, (filtrando ? PAGINA : PRIMEIRAS) + extra);
   const restantes = itens.length - visiveis.length;
+  const pede = fase === 'encerrada' && itens.length > 0;
 
   return (
-    <section aria-label={config.titulo} className={cn('flex min-w-0 flex-col rounded-lg border bg-muted/40', className)}>
-      <div className="flex items-center gap-2 border-b px-3 py-2">
+    <section aria-label={config.titulo} className={cn('flex min-w-0 flex-col overflow-hidden rounded-xl border bg-secondary/60', className)}>
+      <div className="flex min-h-[52px] items-center gap-2 border-b bg-card px-3 py-2">
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="flex min-w-0 items-center gap-2">
               <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', config.ponto)} />
-              <h2 className="truncate text-sm font-semibold">{config.titulo}</h2>
-              <span className="shrink-0 rounded bg-background px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+              <h2 className="truncate text-xs font-extrabold tracking-wide">{config.titulo}</h2>
+              <span
+                className={cn(
+                  'flex h-6 min-w-6 shrink-0 items-center justify-center rounded-lg border bg-background px-1.5 text-[11px] font-extrabold tabular-nums text-muted-foreground',
+                  pede && 'border-destructive/20 bg-destructive/5 text-destructive'
+                )}
+              >
                 {itens.length}
                 {filtrando && total !== itens.length && <span className="font-normal">/{total}</span>}
               </span>
@@ -49,28 +54,22 @@ export function ColunaQuadro<T>({
         </Tooltip>
       </div>
 
-      {/* No desktop cada coluna rola sozinha; no celular a página rola (uma coluna por vez). */}
-      <div className="flex flex-col gap-2 p-2 lg:max-h-[calc(100vh-22rem)] lg:min-h-[16rem] lg:overflow-y-auto">
+      <div className="flex flex-col gap-2 p-2">
         {itens.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-4 py-10 text-center text-xs text-muted-foreground">
-            <Inbox className="h-6 w-6 opacity-40" />
+          <p className="rounded-[10px] border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
             {filtrando ? 'Nada aqui com este filtro.' : 'Nenhuma formação nesta fase.'}
-          </div>
+          </p>
         ) : (
-          <>
-            {visiveis.map((item) => renderCard(item))}
-            {restantes > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full text-xs text-muted-foreground"
-                onClick={() => setLimite((l) => l + PAGINA)}
-              >
-                <ChevronDown className="mr-1 h-3.5 w-3.5" />
-                Ver mais {restantes}
-              </Button>
-            )}
-          </>
+          visiveis.map((item) => renderCard(item))
+        )}
+        {(restantes > 0 || extra > 0) && (
+          <button
+            type="button"
+            onClick={() => setExtra((e) => (restantes > 0 ? e + PAGINA : 0))}
+            className="min-h-9 w-full rounded-lg border border-dashed border-[#c9d1df] bg-card/50 text-xs font-bold text-[#607292] hover:border-[#8fa3cc] hover:bg-card"
+          >
+            {restantes === 0 ? 'Mostrar menos' : restantes === 1 ? 'Ver mais 1 formação' : `Ver outras ${restantes} formações`}
+          </button>
         )}
       </div>
     </section>

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 // Tipos para a nova estrutura
 interface Activity {
@@ -243,18 +244,12 @@ export default function CardsPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Cards de Divulgação</h1>
-            <p className="text-muted-foreground">
-              Crie cards de divulgação dinâmicos para suas formações.
-            </p>
-          </div>
-           <Button onClick={handleSaveAsPdf} disabled={loadingPdf}>
+        <CabecalhoDaPagina titulo="Cards de Divulgação" descricao="Crie cards de divulgação dinâmicos para suas formações.">
+          <Button onClick={handleSaveAsPdf} disabled={loadingPdf}>
               {loadingPdf ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
               Salvar como PDF
           </Button>
-        </div>
+        </CabecalhoDaPagina>
       <div className="grid md:grid-cols-2 gap-8 items-start">
         <Card>
           <CardHeader>

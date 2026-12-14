@@ -11,6 +11,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Formador, Assessor } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 export default function PerfilPage() {
   const { user } = useAuth();
@@ -55,8 +56,7 @@ export default function PerfilPage() {
     <div className="flex flex-col gap-4 py-6 h-full items-center">
       <div className="w-full max-w-2xl">
         <div className="mb-6">
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Meu Perfil</h1>
-            <p className="text-muted-foreground">Suas informações cadastrais no portal.</p>
+          <CabecalhoDaPagina titulo="Meu Perfil" descricao="Suas informações cadastrais no portal." />
         </div>
         
         <Card className="shadow-lg">

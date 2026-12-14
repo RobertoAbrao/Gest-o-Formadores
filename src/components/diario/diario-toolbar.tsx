@@ -1,6 +1,8 @@
 'use client';
 
-import { ArrowUpDown, Search, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ArrowUpDown, CalendarOff, CheckCircle2, Clock, Search, Sun, X, type LucideIcon } from 'lucide-react';
+
+import { classeDoCartao, FILEIRA_DE_CARTOES, MioloDoCartao, type TomDoCartao } from '@/components/layout/cartao-resumo';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +25,15 @@ import {
   type DiarioFiltros,
   type QueueId,
 } from './diario-utils';
+
+const VISUAL: Record<QueueId, { Icone: LucideIcon; tom: TomDoCartao }> = {
+  atrasadas: { Icone: Clock, tom: 'vermelho' },
+  hoje: { Icone: Sun, tom: 'ambar' },
+  proximas: { Icone: ArrowRight, tom: 'ambar' },
+  urgentes: { Icone: AlertTriangle, tom: 'vermelho' },
+  semPrazo: { Icone: CalendarOff, tom: 'neutro' },
+  validar: { Icone: CheckCircle2, tom: 'verde' },
+};
 
 export interface DiarioToolbarProps {
   filtros: DiarioFiltros;
@@ -49,7 +60,7 @@ export function DiarioToolbar({
   return (
     <div className="space-y-3">
       {/* Filas: contadores que também são filtros */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+      <div className={cn(FILEIRA_DE_CARTOES, 'xl:grid-cols-6')}>
         {QUEUES.map((queue) => {
           const count = queueCounts[queue.id] ?? 0;
           const ativa = filtros.queue === queue.id;
@@ -60,24 +71,9 @@ export function DiarioToolbar({
                   type="button"
                   aria-pressed={ativa}
                   onClick={() => onChange({ queue: ativa ? null : queue.id })}
-                  className={cn(
-                    'flex flex-col items-start rounded-lg border bg-card px-3 py-2 text-left transition-colors',
-                    'hover:border-primary/50 hover:bg-accent/30',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    ativa && 'border-primary bg-primary/5 ring-1 ring-primary',
-                  )}
+                  className={cn(classeDoCartao(VISUAL[queue.id].tom, true), ativa && 'border-primary bg-primary/5 ring-1 ring-primary')}
                 >
-                  <span
-                    className={cn(
-                      'text-2xl font-bold leading-none',
-                      count > 0 ? queue.tone : 'text-muted-foreground/40',
-                    )}
-                  >
-                    {count}
-                  </span>
-                  <span className="mt-1 text-xs font-medium text-muted-foreground">
-                    {queue.label}
-                  </span>
+                  <MioloDoCartao Icone={VISUAL[queue.id].Icone} tom={VISUAL[queue.id].tom} valor={count} rotulo={queue.label} />
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-xs">

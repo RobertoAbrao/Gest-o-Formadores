@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { CascaPublica } from '@/components/layout/casca-publica';
 
 export const metadata: Metadata = { title: 'Política de Privacidade' };
 
 export default function PrivacidadePage() {
   return (
-    <main className="mx-auto max-w-2xl space-y-4 px-4 py-10 text-sm leading-relaxed">
-      <h1 className="text-2xl font-bold">Política de Privacidade</h1>
+    <CascaPublica>
+      <article className="w-full max-w-2xl space-y-4 rounded-2xl border bg-card p-6 text-sm leading-relaxed shadow-sm sm:p-8">
+      <h1 className="font-headline text-3xl font-bold tracking-tight">Política de Privacidade</h1>
       <p>
         O Gestão Formadores é o sistema interno da Editora LT para organizar projetos e formações. O acesso é restrito
         a pessoas autorizadas pela editora.
@@ -33,6 +35,7 @@ export default function PrivacidadePage() {
       <p>
         Dúvidas sobre os seus dados: <a className="underline" href="mailto:dev@editoralt.com.br">dev@editoralt.com.br</a>.
       </p>
-    </main>
+      </article>
+    </CascaPublica>
   );
 }

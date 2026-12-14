@@ -331,7 +331,7 @@ function PainelDoAdministrador() {
     <TooltipProvider delayDuration={200}>
       <div className="flex flex-col gap-5 py-6">
         <CabecalhoDoDashboard data={dataPorExtenso} pendentes={carregando ? null : pendentesHoje}>
-          <Button className="h-10 bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => setLembreteAberto(true)} aria-label="Novo lembrete">
+          <Button className="h-10" onClick={() => setLembreteAberto(true)} aria-label="Novo lembrete">
             <Plus className="h-4 w-4 sm:mr-2" />
             <span className="hidden sm:inline">Lembrete</span>
           </Button>

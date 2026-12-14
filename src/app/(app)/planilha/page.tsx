@@ -32,6 +32,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { FormProjeto } from '@/components/projetos/form-projeto';
 import { Separator } from '@/components/ui/separator';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 
 interface Activity {
@@ -257,16 +258,12 @@ export default function PlanilhaPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Planilha de Atividades</h1>
-            <p className="text-muted-foreground">Filtre e visualize todas as atividades dos projetos.</p>
-        </div>
+      <CabecalhoDaPagina titulo="Planilha de Atividades" descricao="Filtre e visualize todas as atividades dos projetos.">
         <Button variant="outline" onClick={handleExport} disabled={filteredProjetos.length === 0}>
             <Sheet className="mr-2 h-4 w-4" />
             Exportar para Planilhas
         </Button>
-      </div>
+      </CabecalhoDaPagina>
 
        <Card>
             <CardContent className="p-4 flex flex-wrap items-center gap-4">
@@ -338,10 +335,10 @@ export default function PlanilhaPage() {
                                         <div className="flex justify-between items-start">
                                             <div>
                                                 <CardTitle className="text-xl">{projeto.municipio}</CardTitle>
-                                                <CardDescription className="font-semibold text-indigo-600">{projeto.uf}</CardDescription>
+                                                <CardDescription className="font-semibold text-[#3559a8]">{projeto.uf}</CardDescription>
                                             </div>
                                             {projeto.responsavelNome && (
-                                                <Badge variant="secondary" className="bg-slate-100 text-slate-700 border-slate-200">
+                                                <Badge variant="secondary" className="bg-muted text-foreground border-border">
                                                     <UserCog className="h-3 w-3 mr-1" />
                                                     {projeto.responsavelNome.split(' ')[0]}
                                                 </Badge>
@@ -353,30 +350,30 @@ export default function PlanilhaPage() {
                                             <p className="text-sm text-muted-foreground text-center py-4">Nenhuma atividade agendada.</p>
                                         ) : (
                                             projeto.atividades.map((atividade, index) => (
-                                                <div key={index} className="flex flex-col text-sm p-2 rounded-md bg-muted/50 border border-transparent hover:border-slate-200 transition-colors">
+                                                <div key={index} className="flex flex-col text-sm p-2 rounded-md bg-muted/50 border border-transparent hover:border-border transition-colors">
                                                     <div className="flex items-center justify-between">
-                                                        <span className="font-medium text-slate-700">{atividade.nome}</span>
+                                                        <span className="font-medium text-foreground">{atividade.nome}</span>
                                                         <div className="flex items-center gap-2">
-                                                            <span className="text-[10px] uppercase font-bold text-slate-400">
+                                                            <span className="text-[10px] uppercase font-bold text-muted-foreground">
                                                                 {atividade.startDate ? format(atividade.startDate, 'dd/MM') : 'N/A'}
                                                             </span>
                                                             {atividade.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <XCircle className="h-4 w-4 text-rose-500" />}
                                                         </div>
                                                     </div>
                                                     {atividade.demandas.length > 0 && (
-                                                        <div className="mt-2 pt-2 border-t border-slate-200 pl-2 space-y-2">
+                                                        <div className="mt-2 pt-2 border-t border-border pl-2 space-y-2">
                                                             {atividade.demandas.map(demanda => {
                                                                 const comentarios = demanda.historico?.filter(h => h.tipo === 'comentario').slice(0, 2) || [];
                                                                 return (
                                                                     <div key={demanda.id} className="text-xs">
                                                                         <div className="flex items-start gap-1.5">
-                                                                            <BookOpenCheck className="h-3 w-3 mt-0.5 shrink-0 text-slate-400" />
-                                                                            <p className="line-clamp-2 text-slate-600 font-medium">{demanda.demanda}</p>
+                                                                            <BookOpenCheck className="h-3 w-3 mt-0.5 shrink-0 text-muted-foreground" />
+                                                                            <p className="line-clamp-2 text-muted-foreground font-medium">{demanda.demanda}</p>
                                                                         </div>
                                                                         {comentarios.length > 0 && (
                                                                             <div className="pl-5 mt-1 space-y-1">
                                                                                 {comentarios.map(comentario => (
-                                                                                    <div key={comentario.id} className="flex items-start gap-1.5 text-slate-400">
+                                                                                    <div key={comentario.id} className="flex items-start gap-1.5 text-muted-foreground">
                                                                                         <MessageSquare className="h-3 w-3 mt-0.5 shrink-0" />
                                                                                         <p className="line-clamp-1 italic">"{comentario.texto}"</p>
                                                                                     </div>
@@ -392,7 +389,7 @@ export default function PlanilhaPage() {
                                             ))
                                         )}
                                     </CardContent>
-                                    <CardFooter className="flex justify-between items-center bg-slate-50/50 p-3 rounded-b-lg border-t text-slate-500">
+                                    <CardFooter className="flex justify-between items-center bg-background p-3 rounded-b-xl border-t text-muted-foreground">
                                         <div className="flex items-center gap-3">
                                             <p className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
                                                 <User className="h-3 w-3" />

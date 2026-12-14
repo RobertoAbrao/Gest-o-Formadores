@@ -27,6 +27,7 @@ import { generateFormationCode } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 type EventType = 
     | 'continuidade-ferias' 
@@ -739,14 +740,8 @@ export default function CalendarioPage() {
       `}</style>
       <div className="flex flex-col gap-4 py-6 h-full">
         <div className="no-print">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Calendário de Planejamento {currentYear}</h1>
-                <p className="text-muted-foreground">
-                  Selecione um projeto para planejar ou a visão geral para consolidar.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
+            <CabecalhoDaPagina titulo={<>Calendário de Planejamento {currentYear}</>} descricao="Selecione um projeto para planejar ou a visão geral para consolidar.">
+              <div className="flex flex-wrap items-center gap-2">
                 <Select value={selectedProjectId} onValueChange={setSelectedProjectId} disabled={loading}>
                     <SelectTrigger className='w-[280px]'>
                         <SelectValue placeholder="Selecione um projeto..." />
@@ -797,7 +792,7 @@ export default function CalendarioPage() {
                 </>
                 )}
               </div>
-            </div>
+            </CabecalhoDaPagina>
             
             {!visaoGeral && (
             <Card className='p-4 mt-4'>

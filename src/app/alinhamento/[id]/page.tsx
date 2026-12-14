@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { ProjetoImplatancao, CronogramaAlinhamentoItem } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CascaPublica } from '@/components/layout/casca-publica';
 
 interface CalendarEvent {
     id: string;
@@ -250,21 +251,25 @@ export default function AlinhamentoPage() {
 
   if (isSubmitted) {
     return (
-        <div className="flex flex-col items-center justify-center h-screen gap-4 text-center">
-            <CheckCircle2 className="h-16 w-16 text-green-500" />
-            <h1 className="text-2xl font-bold">Obrigado!</h1>
-            <p className="text-muted-foreground">Suas informações foram registradas com sucesso.</p>
-        </div>
+        <CascaPublica>
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+              <CheckCircle2 className="h-16 w-16 text-green-500" />
+              <h1 className="text-2xl font-bold">Obrigado!</h1>
+              <p className="text-muted-foreground">Suas informações foram registradas com sucesso.</p>
+          </div>
+        </CascaPublica>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen gap-4 text-center">
-        <ShieldOff className="h-16 w-16 text-destructive" />
-        <h1 className="text-2xl font-bold text-destructive">Acesso Indisponível</h1>
-        <p className="text-muted-foreground max-w-sm">{error}</p>
-      </div>
+      <CascaPublica>
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+          <ShieldOff className="h-16 w-16 text-destructive" />
+          <h1 className="text-2xl font-bold text-destructive">Acesso Indisponível</h1>
+          <p className="text-muted-foreground max-w-sm">{error}</p>
+        </div>
+      </CascaPublica>
     );
   }
 
@@ -273,11 +278,11 @@ export default function AlinhamentoPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 py-6 h-full items-center bg-muted">
-        <div className="w-full max-w-4xl p-4 md:p-8">
+    <CascaPublica>
+        <div className="w-full max-w-4xl">
             <Card>
                 <CardHeader>
-                    <CardTitle className='flex items-center gap-3'>
+                    <CardTitle className='flex items-center gap-3 font-headline text-2xl'>
                         <ClipboardCheck className='h-7 w-7 text-primary' />
                         Reunião de Alinhamento Técnico
                     </CardTitle>
@@ -407,6 +412,6 @@ export default function AlinhamentoPage() {
                 </CardContent>
             </Card>
         </div>
-    </div>
+    </CascaPublica>
   );
 }

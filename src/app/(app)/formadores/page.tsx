@@ -32,6 +32,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { DetalhesFormador } from '@/components/formadores/detalhes-formador';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 type GroupedFormadores = {
     [uf: string]: Formador[];
@@ -151,11 +152,7 @@ export default function FormadoresPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-      <div className="flex items-center justify-between">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Gerenciar Formadores</h1>
-            <p className="text-muted-foreground">Adicione, edite e remova formadores do sistema.</p>
-        </div>
+      <CabecalhoDaPagina titulo="Gerenciar Formadores" descricao="Adicione, edite e remova formadores do sistema.">
         <Dialog open={isFormDialogOpen} onOpenChange={handleDialogChange(setIsFormDialogOpen)}>
           <DialogTrigger asChild>
             <Button>
@@ -177,7 +174,7 @@ export default function FormadoresPage() {
             </ScrollArea>
           </DialogContent>
         </Dialog>
-      </div>
+      </CabecalhoDaPagina>
 
       <div className="relative">
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -198,7 +195,7 @@ export default function FormadoresPage() {
       ) : (
         <Accordion type="multiple" defaultValue={ufs} className="w-full space-y-4">
             {ufs.map(uf => (
-                <AccordionItem value={uf} key={uf} className="border rounded-md px-4">
+                <AccordionItem value={uf} key={uf} className="border rounded-xl bg-card px-4 shadow-sm">
                     <AccordionTrigger>
                         <div className="flex items-center gap-3">
                             <Map className="h-5 w-5 text-primary"/>

@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
-import AppLogo from '@/components/AppLogo';
+import { CascaPublica } from '@/components/layout/casca-publica';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -74,12 +74,9 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex justify-center">
-          <AppLogo />
-        </div>
-        <Card className="shadow-2xl">
+    <CascaPublica>
+      <div className="my-auto w-full max-w-md">
+        <Card className="shadow-[0_8px_28px_rgba(28,43,72,0.08)]">
           <CardHeader>
             <CardTitle className="text-3xl font-bold text-center text-primary font-headline">Bem-vindo(a)!</CardTitle>
             <CardDescription className="text-center">Acesse o portal de apoio pedagógico.</CardDescription>
@@ -125,6 +122,6 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </div>
-    </main>
+    </CascaPublica>
   );
 }

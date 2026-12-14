@@ -238,3 +238,24 @@ Visual não tem teste automático; a conferência é esta, em `npm run dev` → 
 4. **Papel:** `/dev/calendario` → `Ctrl+P` dá 2 folhas e **não** mostra o menu lateral.
 5. Logado: **Lembrete**, **Mês**, clicar num cartão de resumo (filtra ou abre o Acompanhamento),
    **Concluir** numa formação atrasada e **Meu Perfil/Sair** no rodapé do menu.
+
+## Padrão visual em todas as telas (14/12/2026)
+
+**Área:** `src/components/layout/`, `src/components/quadro/` e `src/components/ui/{card,table,dialog}.tsx`.
+Para conferir as telas com login sem tocar no banco real, use o emulador do Firebase:
+
+1. Ligue o emulador de login (porta 9099) e de banco (porta 8085) com o projeto `demo-gestao`.
+2. `NEXT_PUBLIC_EMULADOR=1 npm run dev`. A variável só vale no modo de desenvolvimento.
+
+O que olhar:
+
+- **Toda tela:** título grande com uma frase embaixo e o botão principal amarelo à direita.
+- **Sem login** (`/`, `/privacidade`, os três formulários): faixa marinho com a marca no topo.
+- **/quadro:** 5 cartões, painel de busca, 4 colunas ("A realizar", "Acontecendo",
+  "Falta concluir", "Concluída"); o menu "···" do card tem Editar, ficha, avaliação e Excluir;
+  no celular, abas por coluna.
+- **Relatórios impressos** (`/relatorio`, `/projeto-relatorio`, `/agenda-relatorio`): `Ctrl+P`
+  sem menu lateral.
+- **Celular (390 px):** em `/materiais`, todas as abas de tipo aparecem, sem ficar atrás dos
+  cartões; em `/calendario`, os botões do topo descem de linha em vez de sair da tela
+  (os dois estavam assim em 14/12/2026).

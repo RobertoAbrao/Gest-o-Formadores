@@ -1,7 +1,7 @@
 'use client';
 
-import { CalendarX2, Search, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowRight, CalendarX2, Clock, MessageSquare, Search, UserRound, CalendarOff, X, type LucideIcon } from 'lucide-react';
+import { classeDoCartao, FILEIRA_DE_CARTOES, MioloDoCartao, type TomDoCartao } from '@/components/layout/cartao-resumo';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -9,8 +9,23 @@ import type { PendenciaProjeto } from '@/lib/alertas';
 import { cn } from '@/lib/utils';
 import { FILAS, type FilaId } from './quadro-modelo';
 
+const VISUAL: Record<FilaId, { Icone: LucideIcon; tom: TomDoCartao }> = {
+  atrasadas: { Icone: Clock, tom: 'vermelho' },
+  'em-breve': { Icone: ArrowRight, tom: 'ambar' },
+  'sem-formador': { Icone: UserRound, tom: 'neutro' },
+  'sem-data': { Icone: CalendarOff, tom: 'neutro' },
+  'avaliacao-aberta': { Icone: MessageSquare, tom: 'azul' },
+};
+
+/** Os dois filtros mais usados, à mão junto da busca; os demais são os cartões. */
+const ATALHOS: { id: FilaId | null; rotulo: string }[] = [
+  { id: null, rotulo: 'Todas' },
+  { id: 'atrasadas', rotulo: 'Atrasadas' },
+  { id: 'sem-formador', rotulo: 'Sem formador' },
+];
+
 /**
- * Filas (contadores que também são filtros) + busca, no padrão da /diario.
+ * Filas (cartões que também são filtros) + painel de busca, no modelo aprovado em 14/12/2026.
  * As etapas de projeto sem data ficam num botão à parte: não são formações, então
  * não filtram o quadro — só listam o que falta agendar.
  */
@@ -31,11 +46,10 @@ export function BarraFilas({
 }) {
   return (
     <div className="space-y-3">
-      {/* No celular as filas rolam de lado; a partir do sm viram grade. */}
-      <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
+      <div className={FILEIRA_DE_CARTOES}>
         {FILAS.map((fila) => {
-          const n = contagem[fila.id] ?? 0;
           const ativa = filaAtiva === fila.id;
+          const { Icone, tom } = VISUAL[fila.id];
           return (
             <Tooltip key={fila.id}>
               <TooltipTrigger asChild>
@@ -43,17 +57,9 @@ export function BarraFilas({
                   type="button"
                   aria-pressed={ativa}
                   onClick={() => onFila(ativa ? null : fila.id)}
-                  className={cn(
-                    'flex min-w-[8.5rem] shrink-0 snap-start flex-col items-start rounded-lg border bg-card px-3 py-2 text-left transition-colors sm:min-w-0',
-                    'hover:border-primary/50 hover:bg-accent/30',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    ativa && 'border-primary bg-primary/5 ring-1 ring-primary'
-                  )}
+                  className={cn(classeDoCartao(tom, true), ativa && 'border-primary bg-primary/5 ring-1 ring-primary')}
                 >
-                  <span className={cn('text-2xl font-bold leading-none', n > 0 ? fila.tom : 'text-muted-foreground/40')}>
-                    {n}
-                  </span>
-                  <span className="mt-1 text-xs font-medium text-muted-foreground">{fila.rotulo}</span>
+                  <MioloDoCartao Icone={Icone} tom={tom} valor={contagem[fila.id] ?? 0} rotulo={fila.rotulo} />
                 </button>
               </TooltipTrigger>
               <TooltipContent className="max-w-xs">
@@ -67,15 +73,15 @@ export function BarraFilas({
         })}
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-2.5 shadow-sm">
+        <div className="relative min-w-[12rem] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={busca}
             onChange={(e) => onBusca(e.target.value)}
-            placeholder="Buscar por título, município, código ou formador"
+            placeholder="Buscar formação, município, código ou formador"
             aria-label="Buscar formações"
-            className="h-10 pl-8 pr-9"
+            className="h-10 border-transparent bg-background pl-9 pr-9"
           />
           {busca && (
             <button
@@ -89,19 +95,39 @@ export function BarraFilas({
           )}
         </div>
 
+        <div role="group" aria-label="Filtrar formações" className="flex items-center gap-1 rounded-[10px] bg-muted p-1">
+          {ATALHOS.map((a) => (
+            <button
+              key={a.rotulo}
+              type="button"
+              aria-pressed={filaAtiva === a.id}
+              onClick={() => onFila(a.id)}
+              className={cn(
+                'h-8 whitespace-nowrap rounded-[7px] px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground',
+                filaAtiva === a.id && 'bg-card text-foreground shadow-sm'
+              )}
+            >
+              {a.rotulo}
+            </button>
+          ))}
+        </div>
+
         {pendencias.length > 0 && (
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="h-10 shrink-0 justify-start">
-                <CalendarX2 className="mr-2 h-4 w-4 text-muted-foreground" />
-                {pendencias.length} {pendencias.length === 1 ? 'etapa de projeto sem data' : 'etapas de projeto sem data'}
-              </Button>
+              <button
+                type="button"
+                className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] border border-[#f0dfad] bg-[#fffaf0] px-3 text-xs text-[#7a5b16] hover:border-[#e0c673]"
+              >
+                <CalendarX2 className="h-4 w-4" aria-hidden />
+                <span>
+                  <strong>{pendencias.length}</strong> {pendencias.length === 1 ? 'etapa sem data' : 'etapas sem data'}
+                </span>
+              </button>
             </PopoverTrigger>
             <PopoverContent align="end" className="max-h-80 w-80 overflow-y-auto">
               <p className="mb-1 text-sm font-medium">Falta agendar</p>
-              <p className="mb-2 text-xs text-muted-foreground">
-                Etapa sem data não vira formação, por isso não aparece no quadro.
-              </p>
+              <p className="mb-2 text-xs text-muted-foreground">Etapa de projeto sem data não vira formação, por isso não aparece no quadro.</p>
               <ul className="space-y-1 text-xs">
                 {pendencias.map((pd, i) => (
                   <li key={pd.projetoId + pd.etapa + i} className="flex justify-between gap-2">

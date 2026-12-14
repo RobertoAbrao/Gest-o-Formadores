@@ -39,6 +39,7 @@ import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { linhasCompra } from '@/lib/projetos/compra-material';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 
 const formatDate = (timestamp: Timestamp | null | undefined) => {
@@ -194,11 +195,7 @@ export default function ProjetosPage() {
 
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-      <div className="flex items-center justify-between">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Gerenciar Projetos</h1>
-            <p className="text-muted-foreground">Adicione, edite e acompanhe os projetos de implantação.</p>
-        </div>
+      <CabecalhoDaPagina titulo="Gerenciar Projetos" descricao="Adicione, edite e acompanhe os projetos de implantação.">
         <Dialog open={isFormDialogOpen} onOpenChange={handleFormDialogOpenChange}>
           <DialogTrigger asChild>
             <Button>
@@ -224,7 +221,7 @@ export default function ProjetosPage() {
             </ScrollArea>
           </DialogContent>
         </Dialog>
-      </div>
+      </CabecalhoDaPagina>
 
       <div className="relative">
         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />

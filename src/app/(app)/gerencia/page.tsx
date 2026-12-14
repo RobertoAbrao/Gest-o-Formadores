@@ -16,6 +16,8 @@ import Link from 'next/link';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { DetalhesProjetoModal } from '@/components/gerencia/detalhes-projeto-modal';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
+import { CartaoResumo } from '@/components/layout/cartao-resumo';
 
 // Helper function to calculate project progress
 const calculateProgress = (projeto: ProjetoImplatancao, formacoes: Formacao[]): number => {
@@ -277,47 +279,17 @@ export default function GerenciaPage() {
     return (
         <>
             <div className="flex flex-col gap-8 py-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight font-headline text-slate-900">Visão Gerencial</h1>
-                    <p className="text-slate-500">Um panorama em tempo real das operações pedagógicas.</p>
-                </div>
+                <CabecalhoDaPagina titulo="Visão Gerencial" descricao="Um panorama em tempo real das operações pedagógicas." />
                 
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    <Card className="border-none shadow-sm bg-white">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Demandas em Aberto</CardTitle>
-                            <ListTodo className="h-5 w-5 text-rose-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-3xl font-bold text-slate-900">{stats.demandasPendentes}</div>
-                            <p className="text-xs text-slate-400 mt-1">Total acumulado no diário</p>
-                        </CardContent>
-                    </Card>
-                    <Card className="border-none shadow-sm bg-white">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Formações Ativas</CardTitle>
-                            <KanbanSquare className="h-5 w-5 text-indigo-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-3xl font-bold text-slate-900">{stats.formacoesAtivas}</div>
-                            <p className="text-xs text-slate-400 mt-1">Atividades em curso no quadro</p>
-                        </CardContent>
-                    </Card>
-                    <Card className="border-none shadow-sm bg-white">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-semibold text-slate-600 uppercase tracking-wider">Projetos Ativos</CardTitle>
-                            <ClipboardList className="h-5 w-5 text-emerald-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-3xl font-bold text-slate-900">{stats.projetosAtivos}</div>
-                            <p className="text-xs text-slate-400 mt-1">Hospedados no ciclo {new Date().getFullYear()}</p>
-                        </CardContent>
-                    </Card>
+                <div className="grid gap-3 md:grid-cols-3">
+                    <CartaoResumo Icone={ListTodo} tom="vermelho" valor={stats.demandasPendentes} rotulo="Demandas em aberto no diário" />
+                    <CartaoResumo Icone={KanbanSquare} tom="azul" valor={stats.formacoesAtivas} rotulo="Formações em curso no quadro" />
+                    <CartaoResumo Icone={ClipboardList} tom="verde" valor={stats.projetosAtivos} rotulo={`Projetos ativos no ciclo ${new Date().getFullYear()}`} />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     <div className="lg:col-span-2 space-y-6">
-                        <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                             <Flag className="h-5 w-5 text-primary" />
                             Status dos Projetos
                         </h2>
@@ -326,12 +298,12 @@ export default function GerenciaPage() {
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {projetosComDados.map(p => (
-                                    <Card key={p.id} className="flex flex-col cursor-pointer hover:shadow-md transition-all border-none bg-white group" onClick={() => handleOpenDetails(p)}>
+                                    <Card key={p.id} className="flex flex-col cursor-pointer hover:shadow-md transition-all  group" onClick={() => handleOpenDetails(p)}>
                                         <CardHeader className='pb-3'>
                                             <div className="flex justify-between items-start mb-2">
-                                                <CardTitle className="text-lg text-slate-900 group-hover:text-primary transition-colors">{p.municipio} - {p.uf}</CardTitle>
+                                                <CardTitle className="text-lg text-foreground group-hover:text-primary transition-colors">{p.municipio} - {p.uf}</CardTitle>
                                                 {p.responsavelNome && (
-                                                    <Badge variant="secondary" className="bg-slate-100 text-slate-600 font-medium border-none py-1">
+                                                    <Badge variant="secondary" className="bg-muted text-muted-foreground font-medium border-none py-1">
                                                         <UserCog className="h-3 w-3 mr-1.5 opacity-70" />
                                                         {p.responsavelNome.split(' ')[0]}
                                                     </Badge>
@@ -339,7 +311,7 @@ export default function GerenciaPage() {
                                             </div>
                                             <CardDescription className="flex flex-wrap items-center gap-2 pt-1">
                                                 {p.demandasCount > 0 && 
-                                                    <Badge variant="outline" className="flex items-center gap-1.5 text-[10px] font-bold uppercase border-slate-200 text-slate-500">
+                                                    <Badge variant="outline" className="flex items-center gap-1.5 text-[10px] font-bold uppercase border-border text-muted-foreground">
                                                         <ListTodo className="h-3 w-3"/>{p.demandasCount}
                                                     </Badge>
                                                 }
@@ -356,18 +328,18 @@ export default function GerenciaPage() {
                                             </CardDescription>
                                         </CardHeader>
                                         <CardContent className="flex-grow space-y-4">
-                                            <div className='bg-slate-50 p-3 rounded-lg'>
-                                                <div className="flex justify-between text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wider">
+                                            <div className='bg-muted p-3 rounded-lg'>
+                                                <div className="flex justify-between text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
                                                     <span>Progresso</span>
                                                     <span>{p.progress.toFixed(0)}%</span>
                                                 </div>
                                                 <Progress value={p.progress} className='h-2' />
                                             </div>
                                             {p.nextMilestone && (
-                                                <div className="text-xs text-slate-500 bg-indigo-50/50 p-2.5 rounded-md flex items-center gap-2">
-                                                    <Clock className='h-3.5 w-3.5 text-indigo-500 shrink-0' />
+                                                <div className="text-xs text-muted-foreground bg-secondary p-2.5 rounded-md flex items-center gap-2">
+                                                    <Clock className='h-3.5 w-3.5 text-[#3559a8] shrink-0' />
                                                     <p>
-                                                        <span className='font-bold text-slate-700 uppercase mr-1'>Próximo:</span> 
+                                                        <span className='font-bold text-foreground uppercase mr-1'>Próximo:</span> 
                                                         {p.nextMilestone.nome} • {format(p.nextMilestone.data, 'dd/MM/yyyy')}
                                                     </p>
                                                 </div>
@@ -380,24 +352,24 @@ export default function GerenciaPage() {
                     </div>
                     <div className="lg:col-span-1 space-y-8">
                         <div>
-                            <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
                                 <AlertTriangle className="h-5 w-5 text-rose-500" />
                                 Demandas Críticas
                             </h2>
                             <div className="space-y-4">
-                                <Card className='border-none shadow-sm'>
+                                <Card className='shadow-sm'>
                                     <CardHeader className='pb-2 pt-4 px-4'>
                                         <CardTitle className="text-xs font-bold uppercase tracking-widest flex items-center gap-2 text-orange-600">
                                             Urgentes do Portal
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent className='px-4 pb-4'>
-                                        {demandasCriticas.urgentes.length === 0 ? <p className="text-sm text-slate-400 italic py-2">Nenhuma demanda urgente.</p> : (
+                                        {demandasCriticas.urgentes.length === 0 ? <p className="text-sm text-muted-foreground italic py-2">Nenhuma demanda urgente.</p> : (
                                             <ul className="space-y-3">
                                                 {demandasCriticas.urgentes.map(d => (
-                                                    <li key={d.id} className="text-sm border-b border-slate-50 last:border-0 pb-2">
-                                                        <p className="font-semibold text-slate-800 truncate">{d.demanda}</p>
-                                                        <p className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                                                    <li key={d.id} className="text-sm border-b border-border last:border-0 pb-2">
+                                                        <p className="font-semibold text-foreground truncate">{d.demanda}</p>
+                                                        <p className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
                                                             <span className='font-bold text-primary'>{d.municipio}</span>
                                                             <span className='opacity-50'>•</span>
                                                             <span className='flex items-center gap-1'><UserCog className='h-3 w-3'/> {d.responsavelNome.split(' ')[0]}</span>
@@ -414,18 +386,18 @@ export default function GerenciaPage() {
                                         )}
                                     </CardContent>
                                 </Card>
-                                <Card className='border-none shadow-sm'>
+                                <Card className='shadow-sm'>
                                     <CardHeader className='pb-2 pt-4 px-4'>
                                         <CardTitle className="text-xs font-bold uppercase tracking-widest flex items-center gap-2 text-rose-600">
                                             Atrasadas
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent className='px-4 pb-4'>
-                                        {demandasCriticas.atrasadas.length === 0 ? <p className="text-sm text-slate-400 italic py-2">Nenhuma demanda atrasada.</p> : (
+                                        {demandasCriticas.atrasadas.length === 0 ? <p className="text-sm text-muted-foreground italic py-2">Nenhuma demanda atrasada.</p> : (
                                             <ul className="space-y-3">
                                                 {demandasCriticas.atrasadas.map(d => (
-                                                    <li key={d.id} className="text-sm border-b border-slate-50 last:border-0 pb-2">
-                                                        <p className="font-semibold text-slate-800 truncate">{d.demanda}</p>
+                                                    <li key={d.id} className="text-sm border-b border-border last:border-0 pb-2">
+                                                        <p className="font-semibold text-foreground truncate">{d.demanda}</p>
                                                         <p className="text-[11px] text-rose-500 font-medium mt-0.5">
                                                             {d.municipio} • Venceu {formatDistanceToNow(d.prazo!.toDate(), { addSuffix: true, locale: ptBR })}
                                                         </p>
@@ -438,13 +410,13 @@ export default function GerenciaPage() {
                             </div>
                         </div>
                         <div>
-                            <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-                                <Calendar className="h-5 w-5 text-indigo-500" />
+                            <h2 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
+                                <Calendar className="h-5 w-5 text-[#3559a8]" />
                                 Agenda da Semana
                             </h2>
-                            <Card className='border-none shadow-sm'>
+                            <Card className='shadow-sm'>
                                 <CardContent className='pt-6 px-4 pb-4'>
-                                    {agendaDaSemana.length === 0 ? <p className="text-sm text-slate-400 italic text-center py-4">Nenhum evento importante para os próximos 7 dias.</p> : (
+                                    {agendaDaSemana.length === 0 ? <p className="text-sm text-muted-foreground italic text-center py-4">Nenhum evento importante para os próximos 7 dias.</p> : (
                                         <ul className="space-y-4">
                                             {agendaDaSemana.map((evento, index) => {
                                                 const iconMap: Record<string, any> = {
@@ -462,7 +434,7 @@ export default function GerenciaPage() {
                                                     'evento': 'Evento',
                                                 };
                                                 const colorMap: Record<string, string> = {
-                                                    'formacao': 'text-indigo-500',
+                                                    'formacao': 'text-[#3559a8]',
                                                     'projeto': 'text-emerald-500',
                                                     'demanda': 'text-orange-500',
                                                     'reuniao': 'text-sky-500',
@@ -471,16 +443,16 @@ export default function GerenciaPage() {
                                                 const Icon = iconMap[evento.type] || Milestone;
                                                 return (
                                                     <li key={index} className="flex items-start gap-4">
-                                                        <div className="flex-shrink-0 text-center bg-slate-100 rounded-md py-1.5 px-2.5 min-w-[45px]">
+                                                        <div className="flex-shrink-0 text-center bg-muted rounded-md py-1.5 px-2.5 min-w-[45px]">
                                                             <div className='text-sm font-bold text-primary leading-tight'>{format(evento.date, 'dd')}</div>
-                                                            <div className="text-[10px] font-bold text-slate-500 uppercase">{format(evento.date, 'MMM', { locale: ptBR })}</div>
+                                                            <div className="text-[10px] font-bold text-muted-foreground uppercase">{format(evento.date, 'MMM', { locale: ptBR })}</div>
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <div className="flex items-center gap-2 mb-0.5">
-                                                                <Icon className={`h-3.5 w-3.5 shrink-0 ${colorMap[evento.type] || 'text-slate-400'}`}/>
-                                                                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{labelMap[evento.type] || evento.type}</span>
+                                                                <Icon className={`h-3.5 w-3.5 shrink-0 ${colorMap[evento.type] || 'text-muted-foreground'}`}/>
+                                                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{labelMap[evento.type] || evento.type}</span>
                                                             </div>
-                                                            <p className="text-sm font-semibold text-slate-800 line-clamp-2 leading-snug">{evento.title}</p>
+                                                            <p className="text-sm font-semibold text-foreground line-clamp-2 leading-snug">{evento.title}</p>
                                                         </div>
                                                     </li>
                                                 )
@@ -503,8 +475,8 @@ export default function GerenciaPage() {
                                         <ClipboardList className='h-6 w-6 text-primary' />
                                     </div>
                                     <div>
-                                        <DialogTitle className='text-xl font-bold text-slate-900'>{selectedProjeto.municipio} - {selectedProjeto.uf}</DialogTitle>
-                                        <DialogDescription className='text-slate-500'>Visão detalhada e cronograma do projeto</DialogDescription>
+                                        <DialogTitle className='text-xl font-bold text-foreground'>{selectedProjeto.municipio} - {selectedProjeto.uf}</DialogTitle>
+                                        <DialogDescription className='text-muted-foreground'>Visão detalhada e cronograma do projeto</DialogDescription>
                                     </div>
                                 </div>
                             </DialogHeader>

@@ -2,16 +2,12 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
 
 export default function PowerBIPage() {
   return (
     <div className="flex flex-col gap-4 py-6 h-full">
-       <div className="flex items-center justify-between">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Relatórios Power BI</h1>
-            <p className="text-muted-foreground">Visualize seus dashboards interativos.</p>
-        </div>
-      </div>
+       <CabecalhoDaPagina titulo="Relatórios Power BI" descricao="Visualize seus dashboards interativos." />
 
       <Card className="h-full min-h-[80vh] flex flex-col">
         <CardHeader>

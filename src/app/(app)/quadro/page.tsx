@@ -21,6 +21,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { ToastAction } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DetalhesFormacao } from '@/components/formacoes/detalhes-formacao';
+import { CabecalhoDaPagina } from '@/components/layout/cabecalho-da-pagina';
+import { Nota } from '@/components/layout/nota';
 import { FormFormacao } from '@/components/formacoes/form-formacao';
 import { FormProjeto } from '@/components/projetos/form-projeto';
 import { GeradorQRCode } from '@/components/qrcode/GeradorQRCode';
@@ -276,24 +278,18 @@ export default function QuadroPage() {
   return (
     <TooltipProvider delayDuration={200}>
       <div className="flex flex-col gap-4 py-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="font-headline text-2xl font-bold tracking-tight sm:text-3xl">Acompanhamento</h1>
-            <p className="text-sm text-muted-foreground">
-              A data move o card entre as fases; concluir e arquivar ficam com você.
-            </p>
-          </div>
+        <CabecalhoDaPagina titulo="Acompanhamento" descricao="Veja o andamento das formações e encontre rapidamente o que precisa da sua atenção.">
           <Button
-            className="h-10 shrink-0"
+            className="h-10"
             onClick={() => {
               setEmEdicao(null);
               setFormAberto(true);
             }}
           >
-            <Plus className="h-4 w-4 sm:mr-2" />
-            <span className="sr-only sm:not-sr-only">Nova formação</span>
+            <Plus className="h-4 w-4" />
+            Nova formação
           </Button>
-        </div>
+        </CabecalhoDaPagina>
 
         <BarraFilas
           contagem={contagem}
@@ -304,15 +300,16 @@ export default function QuadroPage() {
           pendencias={pendencias}
         />
 
-        <div className="flex min-h-5 flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
-          {filtrando ? (
-            <>
-              <span>
-                Mostrando {totalVisivel} de {contextos.length} formações
-              </span>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="text-sm">
+            <span className="font-bold">Quadro de formações</span>
+            <span className="ml-2 text-xs text-muted-foreground">
+              {filtrando ? `${totalVisivel} de ${contextos.length}` : contextos.length} {contextos.length === 1 ? 'formação' : 'formações'}
+            </span>
+            {filtrando && (
               <button
                 type="button"
-                className="font-medium text-foreground underline underline-offset-2 hover:no-underline"
+                className="ml-3 text-xs font-medium underline underline-offset-2 hover:no-underline"
                 onClick={() => {
                   setFila(null);
                   setBusca('');
@@ -320,16 +317,17 @@ export default function QuadroPage() {
               >
                 Limpar filtros
               </button>
-            </>
-          ) : nadaPendente ? (
-            <span className="text-emerald-700 dark:text-emerald-500">
-              Tudo em dia: nada por concluir, nada sem formador ou sem data.
-            </span>
-          ) : null}
+            )}
+          </p>
+          {!filtrando && nadaPendente ? (
+            <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-500">Tudo em dia: nada por concluir, nada sem formador ou sem data.</span>
+          ) : (
+            <span className="text-xs text-muted-foreground">O mais próximo de hoje fica no topo.</span>
+          )}
         </div>
 
-        {/* Celular e tablet: abas de fase, uma coluna por vez. */}
-        <div role="tablist" aria-label="Fases" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:hidden">
+        {/* Celular: abas de fase, uma coluna por vez. */}
+        <div role="tablist" aria-label="Fases" className="-mx-4 flex gap-1 overflow-x-auto px-4 md:hidden">
           {FASES_DO_QUADRO.map((fase) => {
             const ativa = abaMovel === fase;
             return (
@@ -352,7 +350,7 @@ export default function QuadroPage() {
           })}
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
           {FASES_DO_QUADRO.map((fase) => (
             <ColunaQuadro
               key={fase}
@@ -361,10 +359,12 @@ export default function QuadroPage() {
               total={totalPorFase[fase]}
               filtrando={filtrando}
               renderCard={renderCard}
-              className={cn(abaMovel !== fase && 'hidden lg:flex')}
+              className={cn(abaMovel !== fase && 'hidden md:flex')}
             />
           ))}
         </div>
+
+        <Nota>“Falta concluir” reúne as formações que já terminaram e ainda não tiveram a conclusão registrada. A data move o card; concluir e arquivar ficam com você.</Nota>
 
         {/* ------------------------------------------------ diálogos */}
 
