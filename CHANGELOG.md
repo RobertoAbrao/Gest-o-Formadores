@@ -1,5 +1,10 @@
 # Mudanças
 
+## 1.0.0-alpha.7 — 14/12/2026
+
+- O aviso de checklist da Amaranta chega à caixa dela; antes voltava como endereço não
+  encontrado.
+
 ## 1.0.0-alpha.6 — 14/12/2026
 
 - O aviso de checklist volta a ler o banco em produção.

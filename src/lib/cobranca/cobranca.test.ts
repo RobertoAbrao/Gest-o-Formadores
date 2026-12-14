@@ -130,3 +130,12 @@ test('o email mantém os acentos e não deixa o título criar cabeçalho novo', 
   assert.equal(Buffer.from(assunto, 'base64').toString(), 'SUMARÉ Bcc: x@y.com');
   assert.equal(Buffer.from(corpo, 'base64').toString(), 'Não se aplica');
 });
+
+// 14/12/2026: no primeiro envio, o aviso da Devolutiva 3 de Juazeiro voltou com "550 endereço
+// não encontrado". O cadastro da Amaranta usa o login com sobrenome, que não tem caixa de
+// email. O Gmail aceitou o envio, então o registro contou como enviado.
+test('o aviso da Amaranta vai para a caixa que existe, não para o login do cadastro', () => {
+  const d = dados(formacao('2026-12-28'));
+  d.usuarios = [{ id: 'u1', nome: 'Amaranta', email: ' AmarantaMachado@editoralt.com.br ' }];
+  assert.deepEqual(destinos(d, '2026-12-21'), [AMARANTA]);
+});
