@@ -222,3 +222,19 @@ produção" não pode estar nessa lista.
    branco e sem corte à esquerda.
 3. Voltar a um projeto: os botões **Imprimir Calendário** e **Imprimir Cronograma** continuam
    funcionando como antes.
+
+## Menu lateral e Dashboard repaginados (14/12/2026)
+
+**Área:** `src/components/layout/casca.tsx`, `src/components/dashboard/` e `src/app/globals.css`.
+Visual não tem teste automático; a conferência é esta, em `npm run dev` → `/dev/dashboard`
+(dados inventados, sem login).
+
+1. **1440 px:** menu marinho à esquerda, item atual em amarelo, usuário no rodapé; 5 cartões numa
+   fileira; "Atrasados" largo, com "Hoje" e "Próximos 7 dias" empilhados ao lado.
+2. **820 px:** "Hoje" e "Próximos 7 dias" lado a lado **acima** de "Atrasados"; o prazo de cada
+   item aparece inteiro, sem reticências.
+3. **390 px:** menu em gaveta; cartões numa fileira que rola para o lado; abas
+   "Atrasado · Hoje · 7 dias".
+4. **Papel:** `/dev/calendario` → `Ctrl+P` dá 2 folhas e **não** mostra o menu lateral.
+5. Logado: **Lembrete**, **Mês**, clicar num cartão de resumo (filtra ou abre o Acompanhamento),
+   **Concluir** numa formação atrasada e **Meu Perfil/Sair** no rodapé do menu.
