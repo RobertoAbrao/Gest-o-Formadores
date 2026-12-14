@@ -66,6 +66,7 @@ import {
 } from '@/lib/dashboard/filas';
 import { db } from '@/lib/firebase';
 import { changeFormacaoStatus } from '@/lib/formacao-actions';
+import { bloqueioDaMudanca } from '@/lib/checklist-formacao';
 import type { Demanda, Formacao, Lembrete, ProjetoImplatancao } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -303,7 +304,11 @@ function PainelDoAdministrador() {
     },
     onConcluirFormacao: (item) => {
       const f = item.formacaoId ? formacaoPorId.get(item.formacaoId) : undefined;
-      if (f) setAConcluir(f);
+      if (!f) return;
+      const bloqueio = bloqueioDaMudanca(f, 'concluido');
+      if (!bloqueio) return setAConcluir(f);
+      toast({ variant: 'destructive', title: 'Checklist incompleto', description: bloqueio });
+      setDetalheId(f.id);
     },
     onArquivarFormacao: (item) => {
       const f = item.formacaoId ? formacaoPorId.get(item.formacaoId) : undefined;

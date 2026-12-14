@@ -1,5 +1,13 @@
 # Mudanças
 
+## 1.0.0-alpha.5 — 14/12/2026
+
+- Para concluir uma formação, cada item do checklist precisa estar feito ou marcado como "Não
+  se aplica". Vale para as que começam a partir de 15/12.
+- Aviso diário por email de checklist incompleto para quem é responsável pelo projeto, com a
+  coordenação junto na véspera e 7 dias depois do fim. O envio começa quando a conta de email
+  for autorizada.
+
 ## 1.0.0-alpha.4 — 14/12/2026
 
 - Acompanhamento no visual novo: cartões de resumo, busca com filtros e colunas. A coluna

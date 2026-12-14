@@ -26,6 +26,7 @@ import type {
   StatusDemanda,
 } from '../types';
 import { generateFormationCode } from '../utils';
+import { bloqueioDaMudanca } from '../checklist-formacao';
 
 // ─── FORMADORES ───────────────────────────────────────────────
 
@@ -118,8 +119,13 @@ export async function createFormacao(data: {
   return ref.id;
 }
 
-export async function updateFormacaoStatus(id: string, status: FormadorStatus): Promise<void> {
+/** Devolve o motivo quando a mudança é recusada (checklist incompleto); `null` quando gravou. */
+export async function updateFormacaoStatus(id: string, status: FormadorStatus): Promise<string | null> {
+  const formacao = await getFormacao(id);
+  const bloqueio = formacao && bloqueioDaMudanca(formacao, status);
+  if (bloqueio) return bloqueio;
   await updateDoc(doc(db, 'formacoes', id), { status });
+  return null;
 }
 
 // ─── PROJETOS ─────────────────────────────────────────────────

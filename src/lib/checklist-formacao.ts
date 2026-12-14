@@ -7,7 +7,8 @@
  * aparecer desmarcado em todas as formações.
  */
 
-import type { ChecklistItem, Formacao } from '@/lib/types';
+import { diaEmBrasilia } from '@/lib/agenda-google/dia';
+import type { ChecklistItem, FormadorStatus, Formacao } from '@/lib/types';
 
 export type FaseChecklist = 'antes' | 'dia' | 'apos';
 
@@ -61,17 +62,79 @@ export const CHECKLIST_ITENS: { id: string; label: string; phase: FaseChecklist 
     { id: 'apos_enviarAvaliacaoIndividual', label: 'Enviar avaliação individual', phase: 'apos' },
 ];
 
+type ValorDoItem = ChecklistItem | boolean | undefined;
+
 /** Formações antigas gravaram `true`/`false`; as novas, `{ checked, observation }`. */
-export function itemMarcado(valor: ChecklistItem | boolean | undefined): boolean {
+export function itemMarcado(valor: ValorDoItem): boolean {
   if (typeof valor === 'object' && valor !== null) return !!valor.checked;
   return !!valor;
+}
+
+export function itemNaoSeAplica(valor: ValorDoItem): boolean {
+  return typeof valor === 'object' && valor !== null && !!valor.naoSeAplica;
+}
+
+/** Resolvido = feito, ou dito que não se aplica. É o que libera a conclusão e cala o aviso. */
+export const itemResolvido = (valor: ValorDoItem): boolean => itemMarcado(valor) || itemNaoSeAplica(valor);
+
+/**
+ * O item como vai para o banco depois de uma mudança. O item é gravado inteiro, então o que
+ * não mudou precisa ir junto: salvar a observação não pode apagar o "Não se aplica".
+ */
+export function mudarItem(atual: ValorDoItem, mudanca: Partial<ChecklistItem>): ChecklistItem {
+  return {
+    checked: itemMarcado(atual),
+    observation: (typeof atual === 'object' && atual !== null && atual.observation) || '',
+    naoSeAplica: itemNaoSeAplica(atual),
+    ...mudanca,
+  };
+}
+
+export function itensPendentes(f: Pick<Formacao, 'checklist'>, fase?: FaseChecklist) {
+  return CHECKLIST_ITENS.filter((i) => (!fase || i.phase === fase) && !itemResolvido(f.checklist?.[i.id]));
 }
 
 export function progressoChecklist(
   f: Pick<Formacao, 'checklist'>,
   fase?: FaseChecklist
 ): { feitos: number; total: number } {
-  const itens = fase ? CHECKLIST_ITENS.filter((i) => i.phase === fase) : CHECKLIST_ITENS;
-  const feitos = itens.filter((i) => itemMarcado(f.checklist?.[i.id])).length;
-  return { feitos, total: itens.length };
+  const total = fase ? CHECKLIST_ITENS.filter((i) => i.phase === fase).length : CHECKLIST_ITENS.length;
+  return { feitos: total - itensPendentes(f, fase).length, total };
+}
+
+// ---------------------------------------------------------------------------
+// Trava da conclusão (14/12/2026)
+// ---------------------------------------------------------------------------
+
+/**
+ * A trava e as cobranças de "antes" e "no dia" valem para formações que começam a partir
+ * deste dia. As anteriores, inclusive a Devolutiva 2 de Sumaré (14/12), ficaram como estavam.
+ */
+export const INICIO_DA_TRAVA = '2026-12-15';
+
+type DatasDaFormacao = Pick<Formacao, 'dataInicio' | 'dataFim'>;
+
+/** Início e fim em `yyyy-MM-dd`. Só uma data preenchida vale para as duas. */
+export function diasDaFormacao(f: DatasDaFormacao): { inicio: string; fim: string } | null {
+  const inicio = f.dataInicio ?? f.dataFim;
+  if (!inicio) return null;
+  return { inicio: diaEmBrasilia(inicio.toDate()), fim: diaEmBrasilia((f.dataFim ?? inicio).toDate()) };
+}
+
+const ENCERRADOS: FormadorStatus[] = ['concluido', 'arquivado'];
+
+/**
+ * Por que a formação não pode ser concluída (ou arquivada) agora; `null` se pode.
+ * Quem já está concluída ou arquivada não é travada de novo.
+ */
+export function bloqueioDaMudanca(
+  f: Pick<Formacao, 'status' | 'dataInicio' | 'dataFim' | 'checklist'>,
+  novoStatus: FormadorStatus
+): string | null {
+  if (!ENCERRADOS.includes(novoStatus) || ENCERRADOS.includes(f.status)) return null;
+  const dias = diasDaFormacao(f);
+  if (dias && dias.inicio < INICIO_DA_TRAVA) return null;
+  const faltam = itensPendentes(f).length;
+  if (faltam === 0) return null;
+  return `${faltam === 1 ? 'Falta 1 item' : `Faltam ${faltam} itens`} do checklist. Marque cada um como feito ou "Não se aplica".`;
 }

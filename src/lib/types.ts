@@ -46,6 +46,8 @@ export interface Demanda {
 export interface ChecklistItem {
   checked: boolean;
   observation?: string;
+  /** O item não vale para esta formação: conta como resolvido. */
+  naoSeAplica?: boolean;
 }
 
 export interface Formador {

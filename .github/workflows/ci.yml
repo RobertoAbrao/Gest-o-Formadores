@@ -101,6 +101,10 @@ jobs:
           codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:3000/api/agenda)
           echo "POST /api/agenda -> $codigo (esperado 401)"
           [ "$codigo" = "401" ] || falhou=1
+          # A cobrança do checklist só responde à tarefa agendada.
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/cobranca-checklist)
+          echo "GET /api/cobranca-checklist -> $codigo (esperado 401)"
+          [ "$codigo" = "401" ] || falhou=1
           curl -s http://localhost:3000/ | grep -q '<title>Gestão Pedagógica</title>' \
             || { echo 'a página inicial não trouxe o título esperado'; falhou=1; }
           if [ "$falhou" = 1 ]; then cat next-start.log; exit 1; fi
@@ -124,7 +128,8 @@ jobs:
           for tentativa in $(seq 1 20); do
             if curl -sf "$URL_PRODUCAO/" | grep -qF "content=\"$versao\"" \
               && [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL_PRODUCAO/privacidade")" = 200 ] \
-              && [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL_PRODUCAO/api/agenda")" = 401 ]; then
+              && [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$URL_PRODUCAO/api/agenda")" = 401 ] \
+              && [ "$(curl -s -o /dev/null -w '%{http_code}' "$URL_PRODUCAO/api/cobranca-checklist")" = 401 ]; then
               echo "Produção na versão $versao"
               exit 0
             fi
